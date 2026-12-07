@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Architecture V8.5 — Complete 5-Category Financial & Health Planner by MR.money architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #1d4ed8;
+      --gold: #d97706;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --bg: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Prompt', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 18px 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title {
+      font-size: 21px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-v85 {
+      background: var(--gold);
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:hover { background: #b45309; }
+    .btn-light { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-light:hover { background: rgba(255,255,255,0.25); }
+    .btn-dark { background: var(--navy); color: #fff; }
+    .btn-dark:hover { background: #334155; }
+
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      padding: 0 16px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+
+    .cat-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cat-card.selected {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+    .cat-card h3 {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cat-meta {
+      font-size: 11.5px;
+      color: #475569;
+      background: #fff;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      line-height: 1.55;
+    }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      color: var(--navy);
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .warn-msg {
+      color: var(--rose);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: 2px;
+      display: none;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-box.irr-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #93c5fd;
+    }
+    .stat-box.irr-tax-box {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #6ee7b7;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-value { font-size: 20px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Happy Retire 60 Only Panel */
+    .hr60-panel {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+    }
+    .hr60-badge {
+      display: inline-block;
+      background: #f59e0b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* Riders Grid */
+    .rider-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rider-item.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .rider-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rider-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--navy);
+      cursor: pointer;
+      margin: 0;
+    }
+    .rider-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rider-prem-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+    .rider-controls { display: flex; gap: 6px; }
+    .rider-controls select { font-size: 12.5px; padding: 6px 8px; }
+    .cat-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 480px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: right;
+    }
+    th, td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) { text-align: center; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .text-green { color: var(--emerald); font-weight: 600; }
+    .text-red { color: var(--rose); font-weight: 600; }
+    .text-blue { color: var(--blue); font-weight: 600; }
+    .text-gold { color: #b45309; font-weight: 600; }
+
+    /* Urgent Needs Print Section */
+    .pillar-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .pillar-tag { font-size: 11px; font-weight: 700; color: var(--blue); }
+    .pillar-title { font-size: 15px; font-weight: 700; color: var(--navy); margin: 4px 0 6px; }
+    .pillar-desc { font-size: 13px; color: #475569; margin: 0; }
+
+    @media print {
+      body.print-urgent-only > *:not(#urgent-print-container) { display: none !important; }
+      body.print-urgent-only #urgent-print-container {
+        display: block !important;
+        width: 100%;
+        padding: 10px;
+        background: #fff !important;
+      }
+      body.print-urgent-only .no-print { display: none !important; }
+      #urgent-needs-section { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="brand-title">
+        MONEY ARCHITECTURE
+        <span class="badge-v85">V8.5</span>
+      </div>
+      <div class="brand-sub">วางแผนครบ 5 หมวดหลัก (ออมเงิน • เกษียณ 16 แบบ • มรดก Legacy • สุขภาพ+ส่วนควบ 14 แบบ รวม D Care • ข้าราชการ) + IRR + Print วิเคราะห์เร่งด่วน</div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-light" onclick="toggleShowSelectedOnly()" id="btnFilterRiders">👁️ แสดงเฉพาะส่วนควบที่เลือก</button>
+      <button type="button" class="btn btn-light" onclick="resetDefaults()">🔄 เคสใหม่ / รีเซ็ต</button>
+      <button type="button" class="btn btn-gold" onclick="window.print()">🖨️ พิมพ์ทั้งหน้า</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. ข้อมูลผู้เอาประกันภัย -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">1. ข้อมูลผู้เอาประกันภัย (Customer Profile)</h2>
+    </div>
+    <div class="grid-4">
+      <div>
+        <label>ชื่อ-นามสกุล ลูกค้า</label>
+        <input type="text" id="clientName" value="คุณตัวอย่าง วางแผนการเงิน" oninput="recalculateAll()" />
+      </div>
+      <div>
+        <label>เพศ (แยกฐานอัตราเบี้ย ชาย/หญิง จริง)</label>
+        <select id="clientGender" onchange="recalculateAll()">
+          <option value="male">ชาย</option>
+          <option value="female">หญิง</option>
+        </select>
+      </div>
+      <div>
+        <label>อายุปัจจุบัน (ปี)</label>
+        <input type="number" id="clientAge" value="35" min="0" max="80" oninput="recalculateAll()" />
+      </div>
+      <div>
+        <label>ฐานภาษีเงินได้บุคคลธรรมดา (%)</label>
+        <select id="taxRate" onchange="recalculateAll()">
+          <option value="0">0% (ยกเว้นภาษี)</option>
+          <option value="0.05">5%</option>
+          <option value="0.10">10%</option>
+          <option value="0.15">15%</option>
+          <option value="0.20" selected>20%</option>
+          <option value="0.25">25%</option>
+          <option value="0.30">30%</option>
+          <option value="0.35">35%</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. วางแผนครบ 5 หมวดหลัก (เลือกวางแผนพร้อมกันได้ทั้ง 5 หมวด เหมือนหน้า V8.1) -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">2. ต้องการวางแผนเรื่อง (ครบทั้ง 5 หมวดหลัก • คำนวณอัตราเบี้ยและตารางคุ้มครองจริง MTL)</h2>
+    </div>
+
+    <div class="grid-5">
+      <!-- หมวด 1: ออมเงิน (Savings) -->
+      <div class="cat-card" id="card-cat-sav">
+        <h3><span>💰 ออมเงิน (Savings)</span></h3>
+        <div>
+          <label>เลือกแบบประกัน</label>
+          <select id="savPlan" onchange="recalculateAll()">
+            <option value="none">ไม่เลือก</option>
+            <option value="ss2516">ซุปเปอร์ เซฟเวอร์ 25/16</option>
+            <option value="aom888">ออม 888 (จ่าย 8 ปี ถึงอายุ 88)</option>
+            <option value="aom999">ออม 999 (จ่าย 9 ปี ถึงอายุ 99)</option>
+          </select>
+        </div>
+        <div>
+          <label>ทุนประกันภัย (บาท)</label>
+          <input type="number" id="savSum" value="0" step="50000" min="0" oninput="recalculateAll()" />
+          <div class="warn-msg" id="warn-sav"></div>
+        </div>
+        <div class="cat-meta" id="meta-sav">
+          เบี้ย/ปี: <strong>0</strong> บ. | เรท: -<br>
+          คุ้มครองชีวิตปี 1: 0 บ. | เงินคืนรวม: 0 บ.
+        </div>
+      </div>
+
+      <!-- หมวด 2: เกษียณอายุ (16 แบบ) -->
+      <div class="cat-card" id="card-cat-pen">
+        <h3><span>🏖️ เกษียณอายุ (16 แบบ)</span></h3>
+        <div>
+          <label>เลือกแบบประกัน</label>
+          <select id="penPlan" onchange="recalculateAll()">
+            <option value="none">ไม่เลือก</option>
+            <option value="8560g15">8560 G15 (บำนาญ 60-85)</option>
+            <option value="happy60" selected>Happy Retire 60</option>
+            <option value="flexi9055">Flexi Retire 90/55</option>
+            <option value="flexi9060">Flexi Retire 90/60</option>
+            <option value="flexi9065">Flexi Retire 90/65</option>
+            <option value="flexi905_d55">Flexi 90/5 ดี 55</option>
+            <option value="flexi905_d60">Flexi 90/5 ดี 60</option>
+            <option value="flexi905_d65">Flexi 90/5 ดี 65</option>
+            <option value="pro901_d55">Pro 90/1-55 (จ่ายครั้งเดียว)</option>
+            <option value="pro901_d60">Pro 90/1-60 (จ่ายครั้งเดียว)</option>
+            <option value="pro901_d65">Pro 90/1-65 (จ่ายครั้งเดียว)</option>
+            <option value="pro901_d70">Pro 90/1-70 (จ่ายครั้งเดียว)</option>
+            <option value="next901_d55">Next 90/1-55 (จ่ายครั้งเดียว)</option>
+            <option value="next901_d60">Next 90/1-60 (จ่ายครั้งเดียว)</option>
+            <option value="next901_d65">Next 90/1-65 (จ่ายครั้งเดียว)</option>
+            <option value="next901_d70">Next 90/1-70 (จ่ายครั้งเดียว)</option>
+          </select>
+        </div>
+        <div>
+          <label>ทุนประกันภัย (บาท)</label>
+          <input type="number" id="penSum" value="200000" step="50000" min="0" oninput="recalculateAll()" />
+          <div class="warn-msg" id="warn-pen"></div>
+        </div>
+        <div class="cat-meta" id="meta-pen">
+          เบี้ย/ปี: <strong>0</strong> บ. | เรท: -<br>
+          คุ้มครองชีวิตปี 1: 0 บ. | บำนาญรวม: 0 บ.
+        </div>
+      </div>
+
+      <!-- หมวด 3: วางแผนมรดก (Legacy 5 แบบ) -->
+      <div class="cat-card" id="card-cat-leg">
+        <h3><span>🏛️ วางแผนมรดก (Legacy)</span></h3>
+        <div>
+          <label>เลือกแบบประกัน</label>
+          <select id="legPlan" onchange="recalculateAll()">
+            <option value="none">ไม่เลือก</option>
+            <option value="leg995_std">Legacy 99/5 (Standard)</option>
+            <option value="leg995_pref">Legacy 99/5 (Preferred)</option>
+            <option value="leg9910_std">Legacy 99/10 (Standard)</option>
+            <option value="leg9910_pref">Legacy 99/10 (Preferred)</option>
+            <option value="leg9999">Legacy 99/99</option>
+          </select>
+        </div>
+        <div>
+          <label>ทุนประกันภัย (ขั้นต่ำ 10 ลบ.)</label>
+          <input type="number" id="legSum" value="0" step="1000000" min="0" oninput="recalculateAll()" />
+          <div class="warn-msg" id="warn-leg"></div>
+        </div>
+        <div class="cat-meta" id="meta-leg">
+          เบี้ย/ปี: <strong>0</strong> บ. | เรท: -<br>
+          ทุนมรดกคุ้มครองชีวิต: 0 บ. | ครบอายุ 99: 0 บ.
+        </div>
+      </div>
+
+      <!-- หมวด 4: วางแผนสุขภาพ (สัญญาหลัก) -->
+      <div class="cat-card" id="card-cat-hlth">
+        <h3><span>🛡️ วางแผนสุขภาพ (สัญญาหลัก)</span></h3>
+        <div>
+          <label>เลือกแบบประกันหลัก</label>
+          <select id="hlthPlan" onchange="recalculateAll()">
+            <option value="none">ไม่เลือก</option>
+            <option value="smart9920">สมาร์ทโพรเทคชั่น 99/20 (ขั้นต่ำ 2 แสน)</option>
+            <option value="wl9999">ตลอดชีพ 99/99 (ขั้นต่ำ 5 หมื่น)</option>
+          </select>
+        </div>
+        <div>
+          <label>ทุนประกันภัย (บาท)</label>
+          <input type="number" id="hlthSum" value="0" step="50000" min="0" oninput="recalculateAll()" />
+          <div class="warn-msg" id="warn-hlth"></div>
+        </div>
+        <div class="cat-meta" id="meta-hlth">
+          เบี้ย/ปี: <strong>0</strong> บ. | เรท: -<br>
+          คุ้มครองชีวิตตลอดชีพ: 0 บ. | ครบอายุ 99: 0 บ.
+        </div>
+      </div>
+
+      <!-- หมวด 5: ข้าราชการสุขสันต์ (เปี่ยมสุข) -->
+      <div class="cat-card" id="card-cat-gov">
+        <h3><span>🎖️ ข้าราชการสุขสันต์ (เปี่ยมสุข)</span></h3>
+        <div>
+          <label>เลือกแบบประกัน</label>
+          <select id="govPlan" onchange="recalculateAll()">
+            <option value="none">ไม่เลือก</option>
+            <option value="ps2015">เปี่ยมสุข 20/15</option>
+            <option value="ps2515">เปี่ยมสุข 25/15</option>
+          </select>
+        </div>
+        <div>
+          <label>ทุนประกันภัย (บาท)</label>
+          <input type="number" id="govSum" value="0" step="50000" min="0" oninput="recalculateAll()" />
+          <div class="warn-msg" id="warn-gov"></div>
+        </div>
+        <div class="cat-meta" id="meta-gov">
+          เบี้ย/ปี: <strong>0</strong> บ. | เรท: -<br>
+          คุ้มครองชีวิตปี 1: 0 บ. | เงินคืนรวม: 0 บ.
+        </div>
+      </div>
+    </div>
+
+    <!-- กล่องแยกเฉพาะ Happy Retire 60 เท่านั้น -->
+    <div id="happy-retire-60-box" class="hr60-panel">
+      <span class="hr60-badge">เฉพาะแบบประกัน Happy Retire 60 เท่านั้น</span>
+      <div class="grid-3">
+        <div class="stat-box" style="background:#fff;">
+          <div class="stat-label">เบี้ยสะสม (เฉพาะ Happy Retire 60)</div>
+          <div class="stat-value" id="hr60-acc-premium">0 บาท</div>
+          <div class="stat-sub">คำนวณเฉพาะเบี้ย Happy Retire 60 (ไม่ปนหมวดอื่นและไม่รวมส่วนควบ)</div>
+        </div>
+        <div class="stat-box" style="background:#fff;">
+          <div class="stat-label">การคืนเงินระหว่างสัญญา (Happy Retire 60)</div>
+          <div class="stat-value text-green" id="hr60-interim-return">0 บาท</div>
+          <div class="stat-sub">คืน 1% ทุก 3 ปี (อายุ 24–57) + ก้อน 40% (อายุ 60) + บำนาญ 15%–40% + ครบสัญญา 100%</div>
+        </div>
+        <div class="stat-box" style="background:#fff;">
+          <div class="stat-label">ผลประโยชน์มากกว่าเบี้ยที่ชำระ (Happy Retire 60)</div>
+          <div class="stat-value text-blue" id="hr60-net-gain">0 บาท</div>
+          <div class="stat-sub">ส่วนต่างเงินคืนตลอดสัญญาลบเบี้ยสะสม Happy Retire 60</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. สัญญาเพิ่มเติม / ส่วนควบครบ 14 แบบ (ฐานข้อมูล V8.1 จริง รวม D Care 12 แผน) -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">3. สัญญาเพิ่มเติม / ส่วนควบสุขภาพ & โรคร้ายแรง (ครบ 14 แบบ • ฐานข้อมูลจริง V8.1 รวม D Care 12 แผน)</h2>
+        <div style="font-size:12px; color:var(--muted);">ดึงเบี้ยรายอายุ 0–98 ปี แยกเพศ ชาย/หญิง และคำนวณเบี้ยปรับตามอายุจริงทุกปีในตาราง Master Schedule</div>
+      </div>
+      <div style="font-size:14px; font-weight:700; color:var(--blue);">
+        เลือกแล้ว <span id="selectedRiderCount">0</span> รายการ • รวมเบี้ยส่วนควบปีแรก: <span id="totalRiderFirstYear">0</span> บาท/ปี
+      </div>
+    </div>
+    <div class="grid-3" id="ridersContainer"></div>
+  </section>
+
+  <!-- 4. สรุปงบประมาณ & IRR แบบประกัน / IRR รวมภาษี -->
+  <section class="card">
+    <div class="card-header">
+      <h2 class="card-title">4. สรุปงบประมาณ ผลประโยชน์ ความคุ้มครองชีวิต และอัตราผลตอบแทน (IRR)</h2>
+    </div>
+    <div class="grid-4">
+      <div class="stat-box">
+        <div class="stat-label">รวมเบี้ยประกันภัยปีแรกสุทธิ</div>
+        <div class="stat-value" id="sum-all-first-year">0 บาท</div>
+        <div class="stat-sub">สัญญาหลัก <strong id="sum-main-prem">0</strong> บ. + ส่วนควบ <strong id="sum-rider-prem">0</strong> บ.</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">ความคุ้มครองกรณีเสียชีวิต (ปี 1)</div>
+        <div class="stat-value text-gold" id="sum-death-yr1">0 บาท</div>
+        <div class="stat-sub">เบี้ยสัญญาหลักสะสม <strong id="sum-acc-main">0</strong> บ. | เงินคืนรวม <strong id="sum-acc-benefit">0</strong> บ.</div>
+      </div>
+      <div class="stat-box irr-box">
+        <div class="stat-label">📈 IRR แบบประกัน (เฉพาะสัญญาหลัก)</div>
+        <div class="stat-value text-blue" id="irr-policy-value">-</div>
+        <div class="stat-sub">คำนวณจากกระแสเงินสด เบี้ยสัญญาหลักรวม vs เงินคืน/บำนาญรวม</div>
+      </div>
+      <div class="stat-box irr-tax-box">
+        <div class="stat-label">💎 IRR รวมภาษี (รวมสิทธิลดหย่อนภาษี)</div>
+        <div class="stat-value text-green" id="irr-with-tax-value">-</div>
+        <div class="stat-sub">ฐานภาษี <span id="tax-rate-label">20%</span> • ประหยัดภาษีรวม <strong id="sum-tax-saved">0</strong> บ.</div>
+      </div>
+    </div>
+
+    <!-- Master Schedule Table -->
+    <div style="margin-top: 18px;">
+      <div style="font-size:14px; font-weight:700; margin-bottom:8px; color:var(--navy);">
+        Master Schedule — ตารางรันเบี้ยครบ 5 หมวด ส่วนควบ 14 แบบ เงินคืน ภาษี และความคุ้มครองชีวิตถึงอายุ 99 ปี
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ปีที่</th>
+              <th>อายุ</th>
+              <th>ออมเงิน</th>
+              <th>เกษียณ</th>
+              <th>มรดก (Legacy)</th>
+              <th>สุขภาพ(หลัก)</th>
+              <th>ข้าราชการ</th>
+              <th>รวมส่วนควบ</th>
+              <th>รวมเบี้ยทั้งปี</th>
+              <th>ลดหย่อนภาษี</th>
+              <th>เงินคืน/บำนาญ</th>
+              <th>คุ้มครองเสียชีวิต</th>
+              <th>สุทธิ (แบบประกัน)</th>
+              <th>สุทธิ (รวมภาษี)</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. การวิเคราะห์ความจำเป็นเร่งด่วน (Print เฉพาะหน้านี้ได้) -->
+  <section class="card" id="urgent-needs-section">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">5. การวิเคราะห์ความจำเป็นเร่งด่วน (Urgent Financial & Health Needs)</h2>
+        <div style="font-size:12px; color:var(--muted);">จัดทำโดย MR.money architecture • ลูกค้า: <strong id="print-client-name">คุณตัวอย่าง วางแผนการเงิน</strong> (อายุ <span id="print-client-age">35</span> ปี)</div>
+      </div>
+      <button type="button" class="btn btn-dark no-print" onclick="printUrgentNeeds()">
+        🖨️ Print หน้า "การวิเคราะห์ความจำเป็นเร่งด่วน"
+      </button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="pillar-card">
+        <div class="pillar-tag">ลำดับที่ 1 • เร่งด่วนที่สุด</div>
+        <div class="pillar-title">กองทุนคุ้มครองค่ารักษาพยาบาล & โรคร้ายแรง</div>
+        <p class="pillar-desc">ปกป้องเงินออมก้อนใหญ่ไม่ให้รั่วไหลจากค่ารักษาพยาบาลโรงพยาบาลเอกชนและเงินเฟ้อทางการแพทย์ (เฉลี่ย 7–8% ต่อปี) เช่น ค่ารักษาโรคมะเร็งหรือโรคหัวใจที่สูงถึง 800,000 – 1,500,000+ บาท</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-tag">ลำดับที่ 2 • ปกป้องรายได้ครอบครัว</div>
+        <div class="pillar-title">ทุนคุ้มครองความสามารถในการหารายได้ (Income Protection)</div>
+        <p class="pillar-desc">สร้างหลักประกันทดแทนรายได้ทันทีหากเกิดเหตุไม่คาดฝัน (สถิติสินไหมเสียชีวิตจากเจ็บป่วย ~92% และอุบัติเหตุ ~8%) เพื่อให้ครอบครัวและภาระหนี้สินเดินต่อได้โดยไม่สะดุด</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-tag">ลำดับที่ 3 • วางแผนเกษียณ & ภาษี</div>
+        <div class="pillar-title">บำนาญรองรับค่าครองชีพและเบี้ยสุขภาพวัยเกษียณ</div>
+        <p class="pillar-desc">เปลี่ยนภาษีที่ต้องจ่ายทุกปีให้เป็นเงินออมระยะยาว (ลดหย่อนสูงสุด 100,000 + 200,000 บาท) เพื่อสร้างกระแสเงินสดการันตีหลังเกษียณสำหรับจ่ายเบี้ยประกันสุขภาพวัยเกษียณ</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-tag">ลำดับที่ 4 • สภาพคล่องและมรดก</div>
+        <div class="pillar-title">เงินสำรองฉุกเฉิน 6–12 เดือน & โครงสร้างผู้รับผลประโยชน์</div>
+        <p class="pillar-desc">จัดสรรสภาพคล่องระยะสั้นให้เพียงพอ พร้อมตรวจสอบการระบุชื่อผู้รับผลประโยชน์ในกรมธรรม์ให้เป็นปัจจุบันและปลอดภาระภาษีมรดก</p>
+      </div>
+    </div>
+
+    <div style="border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
+      <table style="text-align:left;">
+        <thead>
+          <tr>
+            <th style="text-align:left;">ตัวอย่างรายการรักษาพยาบาลจริง (รพ.เอกชน)</th>
+            <th style="text-align:right;">ค่าใช้จ่ายโดยประมาณ</th>
+            <th style="text-align:right;">คาดการณ์อีก 10 ปีข้างหน้า (เงินเฟ้อ 7%/ปี)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>มะเร็งลำไส้ นอนพักรักษา 5 วัน (รพ.บำรุงราษฎร์)</td>
+            <td style="text-align:right;">970,000 บาท</td>
+            <td style="text-align:right;" class="text-red">1,908,140 บาท</td>
+          </tr>
+          <tr>
+            <td>ยาเคมีบำบัด 180,000 บาท x 8 ครั้ง</td>
+            <td style="text-align:right;">1,440,000 บาท</td>
+            <td style="text-align:right;" class="text-red">2,832,700 บาท</td>
+          </tr>
+          <tr>
+            <td>ผ่าตัดบายพาสหลอดเลือดหัวใจ / เปลี่ยนลิ้นหัวใจ</td>
+            <td style="text-align:right;">850,000 – 950,000 บาท</td>
+            <td style="text-align:right;" class="text-red">1,672,000 – 1,868,800 บาท</td>
+          </tr>
+          <tr>
+            <td>ผ่าตัดกระดูกสันหลัง (รพ.เวชธานี)</td>
+            <td style="text-align:right;">670,000 บาท</td>
+            <td style="text-align:right;" class="text-red">1,317,990 บาท</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<div id="urgent-print-container" style="display:none;"></div>
+
+<script>
+  // =========================================================================
+  // 1. ฐานข้อมูลส่วนควบครบ 14 แบบ (ดึงตรงจากไฟล์ V8.1_v2.xlsx)
+  // =========================================================================
+  const DB_S1 = {"0":[0,0,0,0,0,41882,24781,4743,0,44782,26494,4830,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"1":[0,0,0,0,0,41882,24781,4743,0,44782,26494,4830,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2":[0,0,0,0,0,41882,24781,4743,0,44782,26494,4830,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"3":[0,0,0,0,0,41882,24781,4743,0,44782,26494,4830,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"4":[0,0,0,0,0,41882,24781,4743,0,44782,26494,4830,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"5":[0,0,0,0,0,41882,24781,4743,0,44782,26494,4830,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"6":[0,0,0,0,0,14156,8848,1819,0,14798,8968,1848,0,0,0,0,0,13500,18000,22500,27000,45000,82815,13500,18000,22500,27000,45000,86747],"7":[0,0,0,0,0,14156,8848,1819,0,14798,8968,1848,0,0,0,0,0,13500,18000,22500,27000,45000,82815,13500,18000,22500,27000,45000,86747],"8":[0,0,0,0,0,14156,8848,1819,0,14798,8968,1848,0,0,0,0,0,13500,18000,22500,27000,45000,82815,13500,18000,22500,27000,45000,86747],"9":[0,0,0,0,0,14156,8848,1819,0,14798,8968,1848,0,0,0,0,0,13500,18000,22500,27000,45000,82815,13500,18000,22500,27000,45000,86747],"10":[0,0,0,0,0,14156,8848,1819,0,14798,8968,1848,0,0,0,0,0,13500,18000,22500,27000,45000,82815,13500,18000,22500,27000,45000,86747],"11":[33451,44795,42823,53371,15295,7678,5561,1326,16584,8720,5731,1373,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"12":[32596,44104,41685,52902,15295,7678,5561,1326,16584,8720,5731,1373,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"13":[31740,42660,40548,52435,15295,7678,5561,1326,16584,8720,5731,1373,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"14":[30884,41915,39412,51968,15295,7678,5561,1326,16584,8720,5731,1373,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"15":[30344,41844,38277,51502,15295,7678,5561,1326,16584,8720,5731,1373,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"16":[29590,40950,37143,51038,13820,7616,6157,1928,14567,8650,6345,1995,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"17":[28634,39673,36010,50574,13820,7616,6157,1928,14567,8650,6345,1995,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"18":[25377,34926,34878,50111,13820,7616,6157,1928,14567,8650,6345,1995,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"19":[24788,34146,33747,49650,13820,7616,6157,1928,14567,8650,6345,1995,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"20":[25367,35284,34044,52636,13820,7616,6157,1928,14567,8650,6345,1995,8434,10050,10364,7943,9663,9949,7604,8085,10464,11099,18702,36739,7645,8132,10503,11109,18822,37076],"21":[25947,36113,34342,55621,14366,8157,6699,2157,15385,9023,6905,2193,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"22":[26544,36963,36104,59021,14366,8157,6699,2157,15385,9023,6905,2193,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"23":[27150,37836,38049,62448,14366,8157,6699,2157,15385,9023,6905,2193,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"24":[27763,38730,39632,65773,14366,8157,6699,2157,15385,9023,6905,2193,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"25":[28883,40048,41263,69165,14366,8157,6699,2157,15385,9023,6905,2193,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"26":[30045,41416,42941,72613,15041,8990,7653,2364,16563,10027,7889,2404,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"27":[30105,41763,43591,74887,15041,8990,7653,2364,16563,10027,7889,2404,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"28":[30179,41904,44236,77087,15041,8990,7653,2364,16563,10027,7889,2404,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"29":[30240,42046,44437,79258,15041,8990,7653,2364,16563,10027,7889,2404,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"30":[30429,42204,44515,80851,15041,8990,7653,2364,16563,10027,7889,2404,10512,12160,12317,12800,15000,15265,8298,8831,10702,11730,20060,39558,8382,8838,10868,11769,20153,39567],"31":[31323,43371,45001,82409,16714,9392,7935,2714,17760,10307,8177,2811,11500,13200,13485,12800,15000,15265,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"32":[32229,44358,45454,86071,16714,9392,7935,2714,17760,10307,8177,2811,11500,13200,13485,12800,15000,15265,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"33":[33105,45564,46337,88873,16714,9392,7935,2714,17760,10307,8177,2811,11500,13200,13485,12800,15000,15265,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"34":[33973,46796,47202,90933,16714,9392,7935,2714,17760,10307,8177,2811,11500,13200,13485,12800,15000,15265,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"35":[34782,48013,47899,92957,16714,9392,7935,2714,17760,10307,8177,2811,11500,13200,13485,12800,15000,15265,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"36":[35563,49238,49206,95992,18106,10361,9029,3083,19236,11277,9305,3193,12990,15300,15700,14217,16850,17335,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"37":[36699,50601,50551,99070,18106,10361,9029,3083,19236,11277,9305,3193,12990,15300,15700,14217,16850,17335,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"38":[38340,53106,52774,100313,18106,10361,9029,3083,19236,11277,9305,3193,12990,15300,15700,14217,16850,17335,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"39":[40258,55620,55001,101590,18106,10361,9029,3083,19236,11277,9305,3193,12990,15300,15700,14217,16850,17335,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"40":[41195,56864,57205,102814,18106,10361,9029,3083,19236,11277,9305,3193,12990,15300,15700,14217,16850,17335,8569,10432,13506,16613,26479,47383,9157,10477,13938,17367,27412,50108],"41":[42494,58120,59424,103994,21068,11155,9496,3315,22666,12458,9785,3433,14000,16600,17200,16701,19300,19858,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"42":[44208,60462,61624,106005,21068,11155,9496,3315,22666,12458,9785,3433,14000,16600,17200,16701,19300,19858,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"43":[46351,62837,63863,108060,21068,11155,9496,3315,22666,12458,9785,3433,14000,16600,17200,16701,19300,19858,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"44":[48026,65194,66081,110073,21068,11155,9496,3315,22666,12458,9785,3433,14000,16600,17200,16701,19300,19858,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"45":[49057,66088,68285,112094,21068,11155,9496,3315,22666,12458,9785,3433,14000,16600,17200,16701,19300,19858,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"46":[50640,68367,70121,114109,23053,12354,10725,3959,24757,14326,11841,4100,16400,18764,19449,19242,22460,23350,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"47":[52666,70687,71654,116130,23053,12354,10725,3959,24757,14326,11841,4100,16400,18764,19449,19242,22460,23350,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"48":[54743,73041,73195,118173,23053,12354,10725,3959,24757,14326,11841,4100,16400,18764,19449,19242,22460,23350,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"49":[56770,75332,75346,120196,23053,12354,10725,3959,24757,14326,11841,4100,16400,18764,19449,19242,22460,23350,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"50":[56963,75924,77486,122209,23053,12354,10725,3959,24757,14326,11841,4100,16400,18764,19449,19242,22460,23350,10378,13228,16068,18702,31475,53507,11252,13864,16763,20014,33062,57352],"51":[57823,78199,79664,124233,28542,16276,15549,6296,30880,17636,16025,6520,20670,23661,24535,22796,26510,26929,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"52":[58566,80372,81810,126275,28542,16276,15549,6296,30880,17636,16025,6520,20670,23661,24535,22796,26510,26929,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"53":[63073,85526,86593,128545,28542,16276,15549,6296,30880,17636,16025,6520,20670,23661,24535,22796,26510,26929,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"54":[68895,92345,92784,130848,28542,16276,15549,6296,30880,17636,16025,6520,20670,23661,24535,22796,26510,26929,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"55":[70835,94372,96554,133180,28542,16276,15549,6296,30880,17636,16025,6520,20670,23661,24535,22796,26510,26929,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"56":[72366,96233,98203,135481,39515,26054,25068,13352,41986,27600,26574,13827,29000,32505,33280,23147,26637,27563,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"57":[75741,100879,101874,140067,39515,26054,25068,13352,41986,27600,26574,13827,29000,32505,33280,23147,26637,27563,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"58":[79115,106170,108195,151272,39515,26054,25068,13352,41986,27600,26574,13827,29000,32505,33280,23147,26637,27563,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"59":[83825,112337,115062,164543,39515,26054,25068,13352,41986,27600,26574,13827,29000,32505,33280,23147,26637,27563,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"60":[87498,117146,122773,177217,39515,26054,25068,13352,41986,27600,26574,13827,29000,32505,33280,23147,26637,27563,10516,14068,17124,19920,33575,57077,11904,15418,18635,21878,36950,62815],"61":[93250,124861,131177,190896,55327,35783,34843,19515,58581,38912,37617,20210,33941,37719,39800,32127,36875,38278,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"62":[94785,127002,140024,205350,55327,35783,34843,19515,58581,38912,37617,20210,33941,37719,39800,32127,36875,38278,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"63":[100790,135198,149317,220737,55327,35783,34843,19515,58581,38912,37617,20210,33941,37719,39800,32127,36875,38278,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"64":[107076,143802,159092,237023,55327,35783,34843,19515,58581,38912,37617,20210,33941,37719,39800,32127,36875,38278,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"65":[114732,154106,170649,254311,55327,35783,34843,19515,58581,38912,37617,20210,33941,37719,39800,32127,36875,38278,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"66":[122884,165015,182958,272612,75384,48988,46880,28620,79819,51969,49013,29639,36200,40712,44100,33495,39319,43700,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"67":[131475,176492,195986,292021,75384,48988,46880,28620,79819,51969,49013,29639,36200,40712,44100,33495,39319,43700,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"68":[140606,188588,209847,312576,75384,48988,46880,28620,79819,51969,49013,29639,36200,40712,44100,33495,39319,43700,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"69":[150270,201289,224568,334398,75384,48988,46880,28620,79819,51969,49013,29639,36200,40712,44100,33495,39319,43700,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"70":[154462,207528,235337,349818,75384,48988,46880,28620,79819,51969,49013,29639,36200,40712,44100,33495,39319,43700,10855,14229,17388,20154,33977,59494,13500,18000,22228,26354,43997,75934],"71":[163346,219837,248762,369990,102059,69262,65990,43322,108063,72659,68304,44865,69200,75700,78546,59100,68000,70275,12874,16876,20431,23902,40297,74671,13500,18000,22500,27000,45000,90000],"72":[172714,232491,262895,391167,102059,69262,65990,43322,108063,72659,68304,44865,69200,75700,78546,59100,68000,70275,12874,16876,20431,23902,40297,74671,13500,18000,22500,27000,45000,90000],"73":[182521,245723,277702,413394,102059,69262,65990,43322,108063,72659,68304,44865,69200,75700,78546,59100,68000,70275,12874,16876,20431,23902,40297,74671,13500,18000,22500,27000,45000,90000],"74":[192833,259619,293277,436778,102059,69262,65990,43322,108063,72659,68304,44865,69200,75700,78546,59100,68000,70275,12874,16876,20431,23902,40297,74671,13500,18000,22500,27000,45000,90000],"75":[203660,274190,309611,461261,102059,69262,65990,43322,108063,72659,68304,44865,69200,75700,78546,59100,68000,70275,12874,16876,20431,23902,40297,74671,13500,18000,22500,27000,45000,90000],"76":[215082,289508,326829,487013,128087,81729,76477,51120,134381,88034,82174,52940,123500,135100,140234,105500,121400,125461,13500,18000,22500,27000,45000,82453,13500,18000,22500,27000,45000,90000],"77":[227011,305183,344832,514008,128087,81729,76477,51120,134381,88034,82174,52940,123500,135100,140234,105500,121400,125461,13500,18000,22500,27000,45000,82453,13500,18000,22500,27000,45000,90000],"78":[239583,321561,363779,542338,128087,81729,76477,51120,134381,88034,82174,52940,123500,135100,140234,105500,121400,125461,13500,18000,22500,27000,45000,82453,13500,18000,22500,27000,45000,90000],"79":[252758,338551,383654,572117,128087,81729,76477,51120,134381,88034,82174,52940,123500,135100,140234,105500,121400,125461,13500,18000,22500,27000,45000,82453,13500,18000,22500,27000,45000,90000],"80":[266628,356201,404551,603337,128087,81729,76477,51120,134381,88034,82174,52940,123500,135100,140234,105500,121400,125461,13500,18000,22500,27000,45000,82453,13500,18000,22500,27000,45000,90000],"81":[280083,374525,430597,633814,146370,97318,90243,60322,162227,103635,95850,62323,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"82":[290170,388751,446113,656660,146370,97318,90243,60322,162227,103635,95850,62323,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"83":[300241,402834,461606,679471,146370,97318,90243,60322,162227,103635,95850,62323,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"84":[310327,416811,477122,702314,146370,97318,90243,60322,162227,103635,95850,62323,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"85":[321825,432353,494809,728354,146370,97318,90243,60322,162227,103635,95850,62323,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"86":[335506,450393,515858,759344,163933,108013,101072,67561,180072,110578,104081,67676,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"87":[347014,465777,533559,785405,163933,108013,101072,67561,180072,110578,104081,67676,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"88":[358519,481088,551259,811466,163933,108013,101072,67561,180072,110578,104081,67676,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"89":[370016,496320,568946,837505,163933,108013,101072,67561,180072,110578,104081,67676,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"90":[383061,513313,589014,867052,163933,108013,101072,67561,180072,110578,104081,67676,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"91":[413950,554690,637312,938120,183606,120976,113201,75668,208510,126908,120518,78362,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"92":[446636,598289,688208,1013260,183606,120976,113201,75668,208510,126908,120518,78362,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"93":[472514,628942,725441,1068737,183606,120976,113201,75668,208510,126908,120518,78362,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"94":[498621,661435,760334,1121839,183606,120976,113201,75668,208510,126908,120518,78362,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"95":[529725,708944,814696,1203666,183606,120976,113201,75668,208510,126908,120518,78362,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"96":[556371,739049,853399,1258791,207474,136074,127916,85505,235616,143405,136186,88550,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"97":[581308,777563,893037,1321607,207474,136074,127916,85505,235616,143405,136186,88550,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000],"98":[610368,816234,937201,1388092,207474,136074,127916,85505,235616,143405,136186,88550,0,0,0,0,0,0,14250,19000,23750,28500,45000,90000,14250,19000,23750,28500,45000,90000]};
+  const DB_S2 = {"0":[0.78,0.28,0.03,1.98,0.4,0.9,1.58,2.38,0.92,6.97,2.04,2.0,0.78,0.19,0.03,1.46,0.36,0.9,1.58,1.68,0.7,5.34,1.72,1.94],"1":[1.02,0.22,0.03,1.66,0.34,1.17,2.06,1.88,0.72,5.63,1.8,2.52,1.04,0.17,0.03,1.26,0.3,1.2,2.1,1.34,0.56,4.46,1.54,2.52],"2":[1.46,0.08,0.03,1.06,0.26,1.68,2.94,0.9,0.42,3.24,1.44,3.48,1.48,0.08,0.03,0.88,0.24,1.7,2.98,0.6,0.34,2.8,1.32,3.48],"3":[1.66,0.03,0.03,0.64,0.24,1.91,3.34,0.42,0.22,1.71,1.28,3.9,1.68,0.03,0.03,0.62,0.24,1.93,3.38,0.2,0.2,1.72,1.22,3.92],"4":[1.56,0.03,0.03,0.48,0.22,1.79,3.14,0.26,0.14,1.26,1.14,3.64,1.58,0.03,0.03,0.5,0.22,1.82,3.18,0.12,0.14,1.28,1.12,3.68],"5":[1.3,0.03,0.03,0.46,0.2,1.5,2.62,0.24,0.12,1.21,1.04,3.04,1.34,0.03,0.03,0.44,0.2,1.54,2.7,0.1,0.12,1.08,1.06,3.1],"6":[0.94,0.03,0.03,0.5,0.18,1.08,1.9,0.22,0.1,1.26,0.98,2.2,1.0,0.03,0.03,0.42,0.18,1.15,2.02,0.12,0.1,1.04,1.0,2.32],"7":[0.6,0.03,0.03,0.62,0.16,0.69,1.22,0.24,0.1,1.49,0.92,1.42,0.64,0.03,0.03,0.44,0.16,0.74,1.3,0.14,0.1,1.18,0.94,1.52],"8":[0.36,0.03,0.03,0.7,0.16,0.41,0.74,0.32,0.12,1.71,0.92,0.88,0.4,0.03,0.03,0.48,0.14,0.46,0.82,0.2,0.12,1.46,0.88,0.96],"9":[0.24,0.06,0.06,0.74,0.16,0.28,0.5,0.42,0.2,1.84,0.92,0.64,0.26,0.03,0.03,0.48,0.14,0.3,0.54,0.24,0.12,1.7,0.88,0.64],"10":[0.24,0.06,0.06,0.74,0.16,0.28,0.5,0.42,0.2,1.84,0.92,0.64,0.24,0.03,0.03,0.48,0.14,0.28,0.5,0.24,0.12,1.88,0.86,0.6],"11":[0.28,0.06,0.06,0.72,0.18,0.32,0.58,0.4,0.18,1.75,0.96,0.72,0.28,0.03,0.06,0.48,0.16,0.32,0.58,0.22,0.18,2.02,0.88,0.68],"12":[0.34,0.03,0.06,0.7,0.18,0.39,0.7,0.32,0.18,1.69,0.94,0.84,0.36,0.03,0.06,0.44,0.16,0.41,0.74,0.18,0.16,2.04,0.84,0.86],"13":[0.4,0.03,0.06,0.66,0.18,0.46,0.82,0.3,0.16,1.62,0.92,0.96,0.42,0.03,0.06,0.42,0.18,0.48,0.88,0.14,0.16,2.08,0.86,1.0],"14":[0.42,0.03,0.06,0.66,0.18,0.48,0.86,0.26,0.16,1.66,0.92,1.0,0.48,0.03,0.06,0.42,0.18,0.55,1.0,0.14,0.16,2.08,0.84,1.14],"15":[0.44,0.06,0.06,0.66,0.2,0.51,0.92,0.32,0.18,1.75,0.92,1.06,0.52,0.03,0.06,0.4,0.18,0.6,1.1,0.12,0.18,2.02,0.84,1.26],"16":[0.42,0.06,0.06,0.64,0.2,0.48,0.88,0.32,0.18,1.8,0.92,1.02,0.56,0.03,0.06,0.4,0.2,0.64,1.2,0.14,0.18,1.92,0.86,1.36],"17":[0.42,0.06,0.06,0.64,0.2,0.48,0.88,0.36,0.2,1.87,0.92,1.02,0.6,0.03,0.06,0.38,0.2,0.69,1.32,0.14,0.2,1.8,0.84,1.5],"18":[0.42,0.06,0.06,0.62,0.2,0.48,0.88,0.36,0.2,1.85,0.9,1.02,0.6,0.03,0.06,0.38,0.2,0.69,1.34,0.18,0.2,1.68,0.82,1.5],"19":[0.4,0.06,0.06,0.62,0.2,0.46,0.82,0.36,0.2,1.84,0.9,0.98,0.6,0.03,0.06,0.38,0.22,0.69,1.36,0.2,0.24,1.56,0.84,1.52],"20":[0.4,0.06,0.06,0.6,0.2,0.46,0.82,0.36,0.2,1.71,0.9,0.98,0.6,0.03,0.06,0.38,0.22,0.69,1.38,0.2,0.24,1.38,0.82,1.54],"21":[0.4,0.06,0.08,0.58,0.2,0.46,0.82,0.36,0.28,1.6,0.88,0.98,0.61,0.03,0.06,0.38,0.22,0.7,1.4,0.22,0.24,1.24,0.8,1.58],"22":[0.4,0.06,0.08,0.58,0.2,0.46,0.82,0.36,0.28,1.55,0.88,0.98,0.66,0.03,0.06,0.4,0.24,0.76,1.56,0.22,0.26,1.18,0.82,1.72],"23":[0.42,0.06,0.12,0.58,0.2,0.48,0.86,0.36,0.36,1.49,0.88,1.02,0.72,0.03,0.06,0.42,0.24,0.83,1.72,0.22,0.28,1.14,0.82,1.9],"24":[0.44,0.06,0.12,0.58,0.22,0.51,0.9,0.36,0.36,1.48,0.92,1.08,0.77,0.03,0.06,0.44,0.26,0.89,1.87,0.22,0.28,1.16,0.88,2.04],"25":[0.48,0.06,0.14,0.58,0.22,0.55,1.0,0.38,0.42,1.49,0.92,1.18,0.84,0.03,0.06,0.48,0.26,0.97,2.03,0.22,0.3,1.26,0.88,2.22],"26":[0.5,0.06,0.16,0.6,0.22,0.58,1.04,0.38,0.46,1.55,0.92,1.24,0.94,0.03,0.08,0.5,0.28,1.08,2.27,0.22,0.36,1.34,0.94,2.46],"27":[0.52,0.08,0.16,0.6,0.22,0.6,1.08,0.44,0.46,1.58,0.92,1.32,1.05,0.03,0.08,0.56,0.28,1.21,2.52,0.2,0.4,1.48,0.96,2.76],"28":[0.56,0.08,0.18,0.62,0.24,0.64,1.18,0.44,0.5,1.64,0.98,1.4,1.19,0.04,0.08,0.58,0.3,1.37,2.82,0.24,0.42,1.54,1.0,3.1],"29":[0.58,0.12,0.2,0.64,0.24,0.67,1.22,0.54,0.56,1.67,0.98,1.48,1.34,0.04,0.08,0.58,0.34,1.54,3.14,0.24,0.46,1.54,1.1,3.46],"30":[0.62,0.12,0.24,0.66,0.26,0.72,1.3,0.58,0.64,1.73,1.04,1.6,1.49,0.04,0.08,0.6,0.34,1.71,3.46,0.24,0.5,1.58,1.1,3.82],"31":[0.68,0.14,0.26,0.7,0.26,0.8,1.44,0.64,0.68,1.8,1.08,1.78,1.67,0.06,0.08,0.62,0.36,1.92,3.87,0.3,0.54,1.62,1.16,4.26],"32":[0.78,0.18,0.28,0.74,0.28,0.9,1.68,0.74,0.74,1.89,1.16,2.0,1.94,0.06,0.12,0.64,0.38,2.23,4.47,0.32,0.64,1.66,1.22,4.94],"33":[0.88,0.2,0.34,0.8,0.3,1.06,1.9,0.82,0.88,2.02,1.24,2.36,2.24,0.08,0.12,0.66,0.4,2.58,5.16,0.36,0.68,1.7,1.28,5.72],"34":[1.02,0.26,0.36,0.86,0.34,1.24,2.2,0.98,0.92,2.14,1.38,2.74,2.57,0.08,0.14,0.72,0.44,2.96,5.97,0.36,0.74,1.82,1.38,6.58],"35":[1.16,0.34,0.4,0.94,0.36,1.44,2.5,1.2,1.04,2.32,1.44,3.18,2.88,0.12,0.14,0.78,0.46,3.31,6.77,0.44,0.76,1.96,1.48,7.44],"36":[1.3,0.4,0.44,1.04,0.44,1.66,2.8,1.42,1.16,2.54,1.6,3.7,3.19,0.12,0.14,0.82,0.56,3.67,7.61,0.48,0.78,2.04,1.68,8.34],"37":[1.4,0.48,0.48,1.12,0.56,1.88,3.04,1.68,1.26,2.74,1.82,4.2,3.47,0.12,0.16,0.86,0.64,3.99,8.43,0.48,0.84,2.14,1.84,9.14],"38":[1.5,0.6,0.52,1.24,0.6,2.1,3.26,2.04,1.38,2.97,1.9,4.7,3.78,0.14,0.18,0.92,0.7,4.35,9.32,0.54,0.92,2.26,1.96,10.08],"39":[1.54,0.7,0.6,1.36,0.64,2.32,3.36,2.36,1.58,3.24,1.98,5.22,4.09,0.16,0.2,1.02,0.74,4.7,10.31,0.6,0.98,2.48,2.04,11.06],"40":[1.58,0.82,0.64,1.54,0.68,2.54,3.44,2.76,1.68,3.6,2.06,5.74,4.47,0.18,0.24,1.12,0.82,5.14,11.43,0.66,1.06,2.72,2.2,12.22],"41":[1.66,0.94,0.7,1.72,0.74,2.82,3.62,3.18,1.82,3.96,2.2,6.38,4.9,0.2,0.28,1.28,0.88,5.64,12.75,0.74,1.16,3.08,2.32,13.56],"42":[1.76,1.08,0.74,1.96,0.8,3.14,3.86,3.64,1.94,4.45,2.32,7.14,5.35,0.24,0.3,1.44,0.94,6.15,14.2,0.84,1.22,3.44,2.46,15.02],"43":[1.94,1.24,0.82,2.22,0.84,3.56,4.24,4.18,2.14,4.95,2.42,8.14,5.76,0.26,0.36,1.58,1.0,6.62,15.63,0.92,1.36,3.74,2.58,16.44],"44":[2.16,1.36,0.86,2.56,0.88,4.08,4.74,4.66,2.28,5.62,2.5,9.32,6.18,0.3,0.38,1.76,1.04,7.11,17.05,1.02,1.46,4.14,2.68,17.88],"45":[2.42,1.54,0.9,2.88,0.92,4.62,5.32,5.32,2.4,6.3,2.62,10.58,6.66,0.34,0.4,1.98,1.1,7.66,18.75,1.14,1.52,4.66,2.82,19.52],"46":[2.7,1.76,0.96,3.24,1.0,5.22,5.96,6.08,2.58,6.98,2.78,11.98,7.24,0.38,0.44,2.24,1.16,8.33,20.77,1.28,1.66,5.2,2.96,21.52],"47":[3.02,2.0,1.04,3.52,1.04,5.78,6.66,6.88,2.82,7.52,2.88,13.3,7.88,0.4,0.48,2.5,1.22,9.06,23.04,1.38,1.78,5.74,3.12,23.74],"48":[3.28,2.26,1.1,3.76,1.08,6.34,7.28,7.8,3.02,8.01,2.96,14.64,8.45,0.44,0.5,2.72,1.28,9.72,25.1,1.52,1.86,6.26,3.26,25.76],"49":[3.52,2.6,1.16,3.94,1.12,6.88,7.88,8.9,3.2,8.42,3.04,16.0,9.0,0.48,0.56,2.98,1.32,10.35,26.98,1.68,2.04,6.82,3.36,27.6],"50":[3.76,2.92,1.24,4.14,1.18,7.44,8.48,10.02,3.44,8.82,3.16,17.42,9.5,0.52,0.6,3.22,1.38,10.93,28.68,1.84,2.16,7.32,3.5,29.32],"51":[4.08,3.26,1.3,4.4,1.26,8.06,9.32,11.2,3.68,9.32,3.32,18.98,9.92,0.6,0.64,3.48,1.44,11.41,30.05,2.06,2.32,7.84,3.66,30.7],"52":[4.48,3.56,1.36,4.7,1.32,8.78,10.34,12.36,3.9,9.97,3.44,20.8,10.25,0.64,0.68,3.76,1.48,11.79,30.99,2.2,2.44,8.42,3.76,31.68],"53":[5.02,3.8,1.46,5.12,1.38,9.62,11.72,13.46,4.22,10.8,3.58,22.88,10.36,0.68,0.72,4.02,1.52,11.91,31.04,2.38,2.6,8.96,3.84,31.86],"54":[5.68,4.02,1.52,5.68,1.5,10.62,13.34,14.54,4.48,11.95,3.82,25.32,10.29,0.7,0.78,4.26,1.56,11.83,30.46,2.48,2.82,9.52,3.92,31.4],"55":[6.42,4.26,1.62,6.34,1.6,11.78,15.24,15.74,4.78,13.37,4.04,28.16,10.19,0.74,0.82,4.54,1.58,11.72,29.8,2.7,2.98,10.18,3.94,30.88],"56":[7.26,4.56,1.72,7.04,1.72,13.04,17.4,17.12,5.14,14.81,4.3,31.28,10.05,0.8,0.86,4.76,1.66,11.56,29.21,2.94,3.12,10.7,4.1,30.38],"57":[8.14,4.92,1.82,7.82,1.84,14.44,19.76,18.72,5.46,16.4,4.58,34.74,10.05,0.84,0.88,4.92,1.7,11.56,29.21,3.18,3.26,11.1,4.18,30.44],"58":[9.02,5.44,1.98,8.58,1.9,15.86,22.12,20.76,5.9,17.93,4.72,38.22,10.45,0.94,0.92,5.14,1.72,12.02,30.54,3.62,3.42,11.6,4.22,31.78],"59":[9.94,6.08,2.16,9.38,1.96,17.42,24.58,23.18,6.36,19.53,4.86,42.02,11.26,1.1,0.96,5.44,1.78,12.95,33.25,4.2,3.6,12.32,4.36,34.5],"60":[11.04,6.9,2.38,10.42,2.2,19.44,27.54,26.12,6.94,21.56,5.4,46.92,12.41,1.28,1.06,5.86,1.94,14.27,37.09,4.9,3.88,13.22,4.7,38.34],"61":[12.46,7.92,2.68,11.8,2.5,21.96,31.22,29.62,7.64,24.14,6.04,52.88,13.86,1.52,1.16,6.42,2.18,15.94,41.75,5.74,4.12,14.38,5.22,43.06],"62":[14.04,8.96,3.04,13.34,2.88,24.78,35.32,33.34,8.48,27.0,6.82,59.54,15.31,1.78,1.28,7.02,2.44,17.61,46.41,6.68,4.44,15.7,5.76,47.78],"63":[15.86,9.98,3.44,15.1,3.28,27.92,40.2,37.3,9.46,30.35,7.66,67.06,16.65,2.04,1.44,7.68,2.68,19.15,50.64,7.64,4.82,17.14,6.28,52.1],"64":[17.96,11.02,3.9,17.14,3.72,31.44,46.04,41.52,10.52,34.78,8.56,75.58,17.82,2.36,1.58,8.44,3.0,20.49,54.23,8.8,5.14,19.22,6.94,55.8],"65":[20.24,12.1,4.42,18.11,4.3,35.34,52.84,46.0,11.72,43.6,9.72,85.24,18.9,2.68,1.78,11.18,3.42,21.74,58.39,10.0,5.6,25.6,7.8,59.88],"66":[22.7,13.22,5.0,22.47,5.0,39.6,60.48,50.8,13.08,53.48,11.14,95.92,19.87,3.08,2.0,14.78,3.9,23.1,62.58,11.48,6.14,33.14,8.76,64.38],"67":[25.28,14.48,5.62,26.25,5.72,44.26,68.52,56.0,14.46,61.7,12.6,107.5,20.85,3.56,2.26,17.58,4.42,25.1,66.29,13.24,6.72,38.8,9.8,69.8],"68":[27.9,15.9,6.3,30.43,6.54,49.34,76.7,61.68,15.94,70.96,14.26,119.96,21.89,4.1,2.56,20.82,5.04,27.44,69.96,15.28,7.38,45.46,11.04,75.8],"69":[30.58,17.52,7.04,35.02,7.48,54.82,85.04,67.9,17.52,81.13,16.18,133.2,22.99,4.74,2.84,24.46,5.76,30.12,73.59,17.68,8.04,53.0,12.48,82.38],"70":[32.98,19.08,7.78,40.24,8.52,60.08,93.16,74.26,19.08,92.05,18.28,146.24,24.0,5.42,3.14,28.8,6.58,32.9,77.46,20.32,8.72,61.48,14.12,89.46],"71":[35.12,20.54,8.52,40.53,9.6,65.08,101.16,80.68,20.6,103.52,20.46,159.0,24.86,6.1,3.42,33.62,7.44,35.68,81.38,23.02,9.32,70.6,15.82,96.82],"72":[37.36,22.04,9.3,45.27,10.74,70.32,109.5,87.5,22.2,114.97,22.74,172.38,25.87,6.82,3.72,38.26,8.4,38.8,85.6,25.94,9.94,79.94,17.74,104.84],"73":[39.72,23.54,10.2,49.94,12.0,75.82,118.64,94.74,24.0,126.76,25.26,186.64,27.02,7.6,4.0,43.02,9.46,42.24,90.65,29.06,10.48,89.82,19.88,113.92],"74":[42.22,25.08,11.18,54.96,13.36,81.48,128.82,102.46,25.96,139.63,27.98,201.74,28.29,8.4,4.32,48.3,10.64,45.94,96.71,32.32,11.08,100.86,22.28,124.04],"75":[44.84,26.68,12.24,60.2,14.88,87.24,139.74,110.72,28.06,153.31,45.22,217.38,29.66,9.26,4.66,53.92,11.96,49.74,103.25,35.86,11.68,112.84,39.16,134.54],"76":[47.48,28.46,13.34,65.55,16.52,92.92,151.2,119.78,30.22,166.93,64.78,233.16,31.06,10.2,5.02,59.8,13.42,53.46,110.03,39.76,12.3,125.08,58.38,145.04],"77":[50.16,30.5,14.48,70.98,18.28,98.38,163.14,129.78,32.4,180.38,72.86,248.8,32.47,11.24,5.4,65.94,14.96,56.98,116.95,44.18,12.96,137.6,66.04,155.22],"78":[52.78,32.84,15.64,76.43,20.08,103.54,174.8,140.76,34.6,193.86,81.98,263.66,33.83,12.4,5.74,72.28,16.56,60.18,123.3,49.14,13.58,150.62,74.76,164.4],"79":[55.34,35.48,16.8,81.9,22.0,108.32,185.96,152.66,36.74,207.43,92.32,277.44,35.11,13.66,6.14,78.78,18.24,62.96,128.92,54.58,14.28,164.0,84.58,172.3],"80":[57.72,38.36,17.96,87.8,24.0,112.82,196.8,165.16,38.86,221.58,103.68,290.66,36.3,15.02,6.52,85.84,20.02,65.5,134.16,60.38,14.98,178.22,95.46,179.58]};
+  const DB_S3 = {"0":[0,467,1401,2335,0,232,696,1160,0.0,0.0,0.0,0.0],"1":[345,1035,1725,3450,141,423,705,1410,0.0,0.0,0.0,0.0],"2":[278,834,1390,2780,135,405,675,1350,0.0,0.0,0.0,0.0],"3":[191,573,955,1910,130,390,650,1300,0.0,0.0,0.0,0.0],"4":[164,492,820,1640,123,369,615,1230,0.0,0.0,0.0,0.0],"5":[159,477,795,1590,110,330,550,1100,0.0,0.0,0.0,0.0],"6":[151,453,755,1510,105,315,525,1050,0.0,0.0,0.0,0.0],"7":[141,423,705,1410,101,303,505,1010,0.88,0.67,0.0,0.0],"8":[133,399,665,1330,103,309,515,1030,0.88,0.67,0.0,0.0],"9":[128,384,640,1280,103,309,515,1030,0.88,0.67,0.0,0.0],"10":[132,396,660,1320,103,309,515,1030,0.88,0.67,0.0,0.0],"11":[141,423,705,1410,103,309,515,1030,0.88,0.67,0.0,0.0],"12":[154,462,770,1540,103,309,515,1030,0.88,0.67,0.0,0.0],"13":[170,510,850,1700,108,324,540,1080,0.92,0.71,0.0,0.0],"14":[187,561,935,1870,117,351,585,1170,0.92,0.71,0.0,0.0],"15":[203,609,1015,2030,127,381,635,1270,0.96,0.79,0.0,0.0],"16":[219,657,1095,2190,143,429,715,1430,1.0,0.84,0.0,0.0],"17":[239,717,1195,2390,153,459,765,1530,1.0,0.88,0.0,0.0],"18":[255,765,1275,2550,154,462,770,1540,1.5,1.5,1.29,0.97],"19":[264,792,1320,2640,157,471,785,1570,1.5,1.5,1.37,0.97],"20":[270,810,1350,2700,157,471,785,1570,1.5,1.5,1.4,0.98],"21":[276,828,1380,2760,158,474,790,1580,1.5,1.5,1.5,0.98],"22":[281,843,1405,2810,166,498,830,1660,1.5,1.5,1.59,1.05],"23":[287,861,1435,2870,172,516,860,1720,1.5,1.5,1.76,1.1],"24":[292,876,1460,2920,181,543,905,1810,1.5,1.5,1.94,1.14],"25":[294,882,1470,2940,192,576,960,1920,1.5,1.5,2.17,1.18],"26":[298,894,1490,2980,206,618,1030,2060,1.5,1.5,2.42,1.18],"27":[301,903,1505,3010,220,660,1100,2200,1.5,1.5,2.69,1.23],"28":[310,930,1550,3100,238,714,1190,2380,1.5,1.5,2.96,1.32],"29":[323,969,1615,3230,254,762,1270,2540,1.5,1.5,3.33,1.44],"30":[334,1002,1670,3340,268,804,1340,2680,1.5,1.5,3.69,1.58],"31":[352,1056,1760,3520,290,870,1450,2900,1.5,1.5,4.14,1.76],"32":[373,1119,1865,3730,319,957,1595,3190,1.5,1.5,4.61,1.95],"33":[409,1227,2045,4090,350,1050,1750,3500,1.5,1.5,5.08,2.17],"34":[445,1335,2225,4450,388,1164,1940,3880,1.5,1.5,5.56,2.4],"35":[485,1455,2425,4850,428,1284,2140,4280,2.65,3.47,6.08,2.67],"36":[530,1590,2650,5300,469,1407,2345,4690,2.65,3.47,6.65,2.94],"37":[573,1719,2865,5730,509,1527,2545,5090,2.65,3.47,7.28,3.28],"38":[615,1845,3075,6150,555,1665,2775,5550,2.65,3.47,8.37,3.35],"39":[660,1980,3300,6600,604,1812,3020,6040,2.65,3.47,9.48,3.39],"40":[718,2154,3590,7180,664,1992,3320,6640,4.12,4.5,10.58,3.47],"41":[775,2325,3875,7750,732,2196,3660,7320,4.12,4.5,11.69,3.52],"42":[839,2517,4195,8390,805,2415,4025,8050,4.12,4.5,12.83,3.6],"43":[916,2748,4580,9160,866,2598,4330,8660,4.12,4.5,13.03,3.66],"44":[960,2880,4800,9600,930,2790,4650,9300,4.12,4.5,13.22,4.75],"45":[1071,3213,5355,10710,1025,3075,5125,10250,7.62,6.91,12.99,5.65],"46":[1197,3591,5985,11970,1137,3411,5685,11370,7.62,6.91,13.18,6.66],"47":[1303,3909,6515,13030,1228,3684,6140,12280,7.62,6.91,13.38,7.72],"48":[1408,4224,7040,14080,1254,3762,6270,12540,7.62,6.91,13.59,8.11],"49":[1490,4470,7450,14900,1280,3840,6400,12800,7.62,6.91,13.78,8.5],"50":[1633,4899,8165,16330,1403,4209,7015,14030,12.53,9.37,13.96,8.91],"51":[1765,5295,8825,17650,1452,4356,7260,14520,12.53,9.37,14.22,9.32],"52":[1906,5718,9530,19060,1507,4521,7535,15070,12.53,9.37,15.8,9.73],"53":[2070,6210,10350,20700,1539,4617,7695,15390,12.53,9.37,16.35,10.39],"54":[2150,6450,10750,21500,1581,4743,7905,15810,12.53,9.37,16.92,11.0],"55":[2414,7242,12070,24140,1622,4866,8110,16220,21.39,11.45,17.5,11.66],"56":[2707,8121,13535,27070,1670,5010,8350,16700,21.39,11.45,18.05,12.3],"57":[2968,8904,14840,29680,1731,5193,8655,17310,21.39,11.45,18.61,12.92],"58":[3251,9753,16255,32510,1796,5388,8980,17960,21.39,11.45,19.72,14.14],"59":[3563,10689,17815,35630,1872,5616,9360,18720,21.39,11.45,20.81,15.46],"60":[3949,11847,19745,39490,2023,6069,10115,20230,35.77,16.76,21.94,16.91],"61":[4419,13257,22095,44190,2195,6585,10975,21950,35.77,16.76,23.11,18.46],"62":[4943,14829,24715,49430,2447,7341,12235,24470,35.77,16.76,24.31,20.09],"63":[5532,16596,27660,55320,2711,8133,13555,27110,35.77,16.76,25.73,21.81],"64":[5740,17220,28700,57400,2994,8982,14970,29940,35.77,16.76,27.31,23.65],"65":[6627,19881,33135,66270,3310,9930,16550,33100,48.17,25.42,28.92,25.33],"66":[7633,22899,38165,76330,3672,11016,18360,36720,48.17,25.42,30.63,26.99],"67":[8213,24639,41065,82130,4118,12354,20590,41180,48.17,25.42,32.76,28.85],"68":[8850,26550,44250,88500,4630,13890,23150,46300,48.17,25.42,35.33,30.86],"69":[9600,28800,48000,96000,5020,15060,25100,50200,48.17,25.42,38.05,33.06],"70":[11697,35091,58485,116970,5632,16896,28160,56320,66.0,35.0,40.86,35.48],"71":[13911,41733,69555,139110,6258,18774,31290,62580,72.0,38.0,0.0,0.0],"72":[14562,43686,72810,145620,7034,21102,35170,70340,77.0,41.0,0.0,0.0],"73":[15260,45780,76300,152600,7670,23010,38350,76700,84.0,44.0,0.0,0.0],"74":[17300,51900,86500,173000,8050,24150,40250,80500,90.0,48.0,0.0,0.0],"75":[20067,60201,100335,200670,9742,29226,48710,97420,98.0,52.0,0.0,0.0],"76":[23020,69060,115100,230200,11565,34695,57825,115650,105.0,56.0,0.0,0.0],"77":[25106,75318,125530,251060,12137,36411,60685,121370,114.0,61.0,0.0,0.0],"78":[27284,81852,136420,272840,12740,38220,63700,127400,123.0,65.0,0.0,0.0],"79":[27780,83340,138900,277800,12740,38220,63700,127400,133.0,71.0,0.0,0.0],"80":[31102,93306,155510,311020,15055,45165,75275,150550,0.0,0.0,0.0,0.0],"81":[34843,104529,174215,348430,17553,52659,87765,175530,0.0,0.0,0.0,0.0],"82":[35893,107679,179465,358930,18484,55452,92420,184840,0.0,0.0,0.0,0.0],"83":[36988,110964,184940,369880,18760,56280,93800,187600,0.0,0.0,0.0,0.0],"84":[38115,114345,190575,381150,18760,56280,93800,187600,0.0,0.0,0.0,0.0]};
+  const DB_S4 = {"0":[2058,2262,1589,1741,0,1254,0,972,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"1":[1932,2120,1556,1697,1167,1320,949,1072,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"2":[1823,1996,1520,1657,1086,1230,921,1042,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"3":[1729,1880,1491,1621,1027,1152,900,1013,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"4":[1653,1784,1470,1584,978,1084,890,986,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"5":[1571,1699,1436,1553,925,1026,860,963,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"6":[1518,1627,1416,1524,889,977,848,941,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"7":[1473,1589,1403,1512,865,960,845,939,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"8":[1478,1585,1399,1518,879,969,850,958,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"9":[1476,1587,1402,1528,885,979,864,977,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"10":[1490,1606,1422,1554,896,996,882,1002,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"11":[1503,1633,1444,1590,909,1015,902,1036,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"12":[1515,1646,1448,1594,913,1022,903,1036,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"13":[1527,1658,1460,1608,915,1025,907,1046,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"14":[1542,1671,1469,1619,925,1030,913,1053,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"15":[1553,1688,1481,1625,927,1040,926,1056,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,0,0,0,0,0,0],"16":[1570,1706,1493,1642,936,1049,934,1068,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"17":[1588,1717,1499,1658,946,1050,938,1078,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"18":[1596,1742,1543,1716,953,1074,983,1139,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"19":[1605,1753,1625,1819,958,1078,1071,1249,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"20":[1612,1760,1747,1972,964,1082,1202,1415,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"21":[1624,1772,1940,2214,967,1089,1408,1678,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"22":[1631,1779,2057,2364,971,1093,1536,1841,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"23":[1645,1801,2114,2431,977,1101,1588,1905,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"24":[1665,1833,2192,2499,989,1122,1665,1970,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"25":[1721,1899,2255,2574,1036,1181,1725,2041,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"26":[1777,1972,2316,2657,1080,1246,1785,2117,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"27":[1842,2063,2391,2740,1141,1326,1849,2193,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"28":[1931,2163,2461,2827,1219,1419,1918,2279,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"29":[2000,2240,2543,2931,1240,1442,1962,2343,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"30":[2139,2405,2729,3149,1307,1531,2095,2506,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"31":[2249,2540,2901,3362,1412,1661,2277,2734,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"32":[2343,2651,3051,3555,1488,1754,2427,2924,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"33":[2416,2735,3173,3699,1525,1806,2537,3058,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"34":[2492,2818,3299,3854,1573,1857,2650,3200,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"35":[2557,2911,3438,4019,1612,1912,2770,3351,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1600,2400,3200,4800,6400,8000],"36":[2639,2999,3582,4188,1660,1967,2899,3508,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1800,2700,3600,5400,7200,9000],"37":[2768,3158,3764,4422,1764,2098,3075,3733,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1800,2700,3600,5400,7200,9000],"38":[2980,3416,4008,4723,1947,2325,3318,4033,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1800,2700,3600,5400,7200,9000],"39":[3224,3707,4277,5047,2158,2584,3586,4360,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1300,2000,3000,1800,2700,3600,5400,7200,9000],"40":[3494,4036,4564,5405,2399,2881,3873,4722,1090,2180,3270,4360,5450,1060,2120,3180,4240,5300,360,720,1080,1440,180,360,540,720,1300,2000,3000,1800,2700,3600,5400,7200,9000],"41":[3794,4417,4876,5795,2670,3227,4196,5119,1230,2460,3690,4920,6150,1210,2420,3630,4840,6050,380,760,1140,1520,190,380,570,760,1300,2000,3000,1800,2700,3600,5400,7200,9000],"42":[4100,4777,5171,6151,2935,3547,4479,5475,1440,2880,4320,5760,7200,1360,2720,4080,5440,6800,410,820,1230,1640,200,400,600,800,1300,2000,3000,1800,2700,3600,5400,7200,9000],"43":[4335,5072,5416,6449,3153,3825,4726,5778,1560,3120,4680,6240,7800,1490,2980,4470,5960,7450,430,860,1290,1720,210,420,630,840,1300,2000,3000,1800,2700,3600,5400,7200,9000],"44":[4600,5393,5660,6764,3399,4128,4980,6100,1770,3540,5310,7080,8850,1660,3320,4980,6640,8300,460,920,1380,1840,230,460,690,920,1300,2000,3000,1800,2700,3600,5400,7200,9000],"45":[4883,5743,5936,7103,3667,4461,5255,6444,2000,4000,6000,8000,10000,1880,3760,5640,7520,9400,490,980,1470,1960,250,500,750,1000,1300,2000,3000,1800,2700,3600,5400,7200,9000],"46":[5198,6126,6218,7453,3962,4826,5548,6807,2250,4500,6750,9000,11250,2110,4220,6330,8440,10550,530,1060,1590,2120,270,540,810,1080,1300,2000,3000,2100,3150,4200,6300,8400,10500],"47":[5551,6557,6502,7800,4300,5246,5830,7158,2470,4940,7410,9880,12350,2360,4720,7080,9440,11800,560,1120,1680,2240,290,580,870,1160,1300,2000,3000,2100,3150,4200,6300,8400,10500],"48":[5999,7097,6751,8110,4692,5733,6098,7491,2660,5320,7980,10640,13300,2580,5160,7740,10320,12900,610,1220,1830,2440,310,620,930,1240,1300,2000,3000,2100,3150,4200,6300,8400,10500],"49":[6483,7692,7013,8439,5126,6270,6381,7840,2840,5680,8520,11360,14200,2810,5620,8430,11240,14050,660,1320,1980,2640,330,660,990,1320,1300,2000,3000,2100,3150,4200,6300,8400,10500],"50":[7020,8353,7020,8782,5603,6864,6680,8206,3020,6040,9060,12080,15100,3020,6040,9060,12080,15100,700,1400,2100,2800,360,720,1080,1440,1300,2000,3000,2100,3150,4200,6300,8400,10500],"51":[7538,8981,7538,9161,6130,7519,6987,8596,3240,6480,9720,12960,16200,3240,6480,9720,12960,16200,760,1520,2280,3040,390,780,1170,1560,1300,2000,3000,2100,3150,4200,6300,8400,10500],"52":[8065,9635,8065,9546,6679,8199,7307,8991,3470,6940,10410,13880,17350,3470,6940,10410,13880,17350,810,1620,2430,3240,420,840,1260,1680,1300,2000,3000,2100,3150,4200,6300,8400,10500],"53":[8573,10268,8573,9939,7244,8901,7630,9393,3750,7500,11250,15000,18750,3750,7500,11250,15000,18750,870,1740,2610,3480,460,920,1380,1840,1300,2000,3000,2100,3150,4200,6300,8400,10500],"54":[9129,10957,9129,10354,7859,9666,7970,9817,4080,8160,12240,16320,20400,4030,8060,12090,16120,20150,940,1880,2820,3760,490,980,1470,1960,1300,2000,3000,2100,3150,4200,6300,8400,10500],"55":[9744,11719,9744,10788,8534,10504,8328,10260,4470,8940,13410,17880,22350,4290,8580,12870,17160,21450,1010,2020,3030,4040,540,1080,1620,2160,1300,2000,3000,2100,3150,4200,6300,8400,10500],"56":[10410,12549,10410,11235,9268,11418,8701,10722,4850,9700,14550,19400,24250,4500,9000,13500,18000,22500,1100,2200,3300,4400,590,1180,1770,2360,1300,2000,3000,2100,3150,4200,6300,8400,10500],"57":[11017,13302,11017,11679,9935,12242,9065,11176,5230,10460,15690,20920,26150,4650,9300,13950,18600,23250,1190,2380,3570,4760,640,1280,1920,2560,1300,2000,3000,2100,3150,4200,6300,8400,10500],"58":[11578,13988,11578,12123,10499,12945,9418,11617,5670,11340,17010,22680,28350,4850,9700,14550,19400,24250,1290,2580,3870,5160,700,1400,2100,2800,1300,2000,3000,2100,3150,4200,6300,8400,10500],"59":[12162,14712,12162,12585,11100,13691,9784,12074,6210,12420,18630,24840,31050,5140,10280,15420,20560,25700,1410,2820,4230,5640,770,1540,2310,3080,1300,2000,3000,2100,3150,4200,6300,8400,10500],"60":[12783,15480,12783,13063,11736,14483,10171,12550,6890,13780,20670,27560,34450,5540,11080,16620,22160,27700,1540,3080,4620,6160,850,1700,2550,3400,1300,2000,3000,2100,3150,4200,6300,8400,10500],"61":[13446,16291,13446,13568,12416,15321,10568,13050,7810,15620,23430,31240,39050,6060,12120,18180,24240,30300,1710,3420,5130,6840,940,1880,2820,3760,1600,2300,3500,2100,3150,4200,6300,8400,10500],"62":[14140,17154,14140,14061,13137,16219,10969,13539,8820,17640,26460,35280,44100,6640,13280,19920,26560,33200,1870,3740,5610,7480,1040,2080,3120,4160,1600,2300,3500,2100,3150,4200,6300,8400,10500],"63":[14931,18122,14931,14544,13914,17183,11353,14024,9990,19980,29970,39960,49950,7250,14500,21750,29000,36250,2070,4140,6210,8280,1150,2300,3450,4600,1600,2300,3500,2100,3150,4200,6300,8400,10500],"64":[15766,19145,15766,15046,14738,18205,11761,14526,11340,22680,34020,45360,56700,7980,15960,23940,31920,39900,2290,4580,6870,9160,1280,2560,3840,5120,1600,2300,3500,2100,3150,4200,6300,8400,10500],"65":[16650,20245,16650,15571,15633,19318,12183,15050,14100,28200,42300,56400,70500,10560,21120,31680,42240,52800,2530,5060,7590,10120,1430,2860,4290,5720,1600,2300,3500,0,0,0,0,0,0],"66":[17604,21407,17604,16106,16590,20503,12621,15592,17490,34980,52470,69960,87450,13960,27920,41880,55840,69800,2810,5620,8430,11240,1600,3200,4800,6400,1900,2700,4000,0,0,0,0,0,0],"67":[18589,22613,18589,16657,17586,21736,13069,16152,20430,40860,61290,81720,102150,16610,33220,49830,66440,83050,3120,6240,9360,12480,1810,3620,5430,7240,1900,2700,4000,0,0,0,0,0,0],"68":[19661,23936,19661,17240,18640,23045,13534,16733,23670,47340,71010,94680,118350,19660,39320,58980,78640,98300,3480,6960,10440,13920,2070,4140,6210,8280,1900,2700,4000,0,0,0,0,0,0],"69":[20797,25329,20797,17838,19760,24434,14017,17334,27260,54520,81780,109040,136300,23100,46200,69300,92400,115500,3880,7760,11640,15520,2380,4760,7140,9520,1900,2700,4000,0,0,0,0,0,0],"70":[21995,26807,21995,18462,20949,25912,14522,17959,31320,62640,93960,125280,156600,27200,54400,81600,108800,136000,4340,8680,13020,17360,2730,5460,8190,10920,1900,2700,4000,0,0,0,0,0,0],"71":[23413,28534,23413,19209,22215,27481,15045,18607,36000,72000,108000,144000,180000,31760,63520,95280,127040,158800,4860,9720,14580,19440,3150,6300,9450,12600,2500,3700,5600,0,0,0,0,0,0],"72":[24919,30371,24919,19998,23556,29148,15586,19281,40500,81000,121500,162000,202500,36140,72280,108420,144560,180700,5440,10880,16320,21760,3620,7240,10860,14480,2500,3700,5600,0,0,0,0,0,0],"73":[26473,32261,26473,20799,24986,30918,16146,19980,45010,90020,135030,180040,225050,40640,81280,121920,162560,203200,6090,12180,18270,24360,4160,8320,12480,16640,2500,3700,5600,0,0,0,0,0,0],"74":[28110,34266,28110,21636,26500,32799,16730,20705,49930,99860,149790,199720,249650,45630,91260,136890,182520,228150,6790,13580,20370,27160,4740,9480,14220,18960,2500,3700,5600,0,0,0,0,0,0],"75":[29819,36359,29819,22488,28108,34796,17335,21458,55110,110220,165330,220440,275550,50940,101880,152820,203760,254700,7590,15180,22770,30360,5390,10780,16170,21560,2500,3700,5600,0,0,0,0,0,0],"76":[31631,38581,31631,23377,29818,36917,17963,22239,60460,120920,181380,241840,302300,56490,112980,169470,225960,282450,8430,16860,25290,33720,6090,12180,18270,24360,3050,4620,8500,0,0,0,0,0,0],"77":[33556,40932,33556,24304,31633,39170,18615,23049,65950,131900,197850,263800,329750,62290,124580,186870,249160,311450,9340,18680,28020,37360,6840,13680,20520,27360,3050,4620,8500,0,0,0,0,0,0],"78":[35570,43406,35570,25262,33560,41562,19292,23890,71540,143080,214620,286160,357700,68280,136560,204840,273120,341400,10300,20600,30900,41200,7660,15320,22980,30640,3050,4620,8500,0,0,0,0,0,0],"79":[37697,46022,37697,26253,35606,44104,19997,24762,77210,154420,231630,308840,386050,74430,148860,223290,297720,372150,11330,22660,33990,45320,8520,17040,25560,34080,3050,4620,8500,0,0,0,0,0,0],"80":[39964,48786,39964,27285,37782,46802,20726,25667,83330,166660,249990,333320,416650,81090,162180,243270,324360,405450,12400,24800,37200,49600,9450,18900,28350,37800,3050,4620,8500,0,0,0,0,0,0],"81":[42344,51710,42344,28357,40092,49667,21479,26608,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3050,4620,8500,0,0,0,0,0,0],"82":[44861,54803,44861,29474,42543,52712,22266,27584,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3050,4620,8500,0,0,0,0,0,0],"83":[47525,58073,47525,30625,45153,55945,23082,28597,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3050,4620,8500,0,0,0,0,0,0],"84":[50344,61530,50344,31826,47919,59378,23931,29648,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3050,4620,8500,0,0,0,0,0,0],"85":[53347,65216,53347,33066,50857,63024,24807,30737,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3050,4620,8500,0,0,0,0,0,0],"86":[56315,68881,56315,34190,53970,66890,25714,31866,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"87":[59456,72758,59456,35350,57279,70995,26659,33035,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"88":[62781,76874,62781,36551,60793,75354,27638,34250,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"89":[66314,81233,66314,37801,64523,79983,28648,35512,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"90":[70311,86134,70311,39218,68467,84878,29696,36814,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"91":[74347,91101,74347,40560,72643,90062,30780,38158,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"92":[78665,96424,78665,41971,77069,95563,31896,39549,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"93":[83239,102052,83239,43425,81770,101400,33059,40989,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"94":[88070,108001,88070,44931,86763,107597,34255,42485,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"95":[93179,114300,93179,46481,92063,114178,35502,44031,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"96":[98577,120965,98577,48085,97687,121167,36795,45638,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"97":[104304,128020,104304,49742,103665,128588,38136,47305,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"98":[110351,135485,110351,51459,110009,136468,39522,49034,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
+
+  // =========================================================================
+  // 2. ฐานข้อมูลสัญญาหลักครบทั้ง 5 หมวด (ดึงตรงจาก Money_Architecture_V6_Numbers.xlsx)
+  // =========================================================================
+  const DB_SS2516 = {"0":[93.13,93.01],"1":[93.12,92.97],"2":[93.13,92.94],"3":[93.15,92.92],"4":[93.18,92.91],"5":[93.22,92.9],"6":[93.28,92.91],"7":[93.35,92.91],"8":[93.43,92.93],"9":[93.51,92.94],"10":[93.61,92.96],"11":[93.71,92.98],"12":[93.82,93.0],"13":[93.92,93.03],"14":[94.03,93.05],"15":[94.14,93.07],"16":[94.23,93.09],"17":[94.32,93.12],"18":[94.4,93.14],"19":[94.48,93.16],"20":[94.54,93.19],"21":[94.58,93.21],"22":[94.62,93.23],"23":[94.66,93.26],"24":[94.7,93.28],"25":[94.75,93.31],"26":[94.8,93.35],"27":[94.87,93.38],"28":[94.94,93.42],"29":[95.03,93.47],"30":[95.13,93.52],"31":[95.24,93.58],"32":[95.38,93.65],"33":[95.52,93.72],"34":[95.69,93.8],"35":[95.88,93.9],"36":[96.08,94.0],"37":[96.32,94.11],"38":[96.57,94.25],"39":[96.86,94.4],"40":[97.18,94.57],"41":[97.52,94.77],"42":[97.91,95.0],"43":[98.33,95.26],"44":[98.8,95.56],"45":[99.32,95.91],"46":[99.89,96.3],"47":[100.55,96.74],"48":[101.27,97.24],"49":[102.07,97.8],"50":[102.95,98.42],"51":[103.92,99.1],"52":[104.98,99.85],"53":[106.15,100.68],"54":[107.43,101.6],"55":[108.84,102.61],"56":[110.38,103.72],"57":[112.06,104.94],"58":[113.9,106.28],"59":[115.91,107.75],"60":[118.1,109.36],"61":[120.49,111.12],"62":[123.1,113.05],"63":[125.95,115.16],"64":[129.06,117.46],"65":[132.45,119.97]};
+  const DB_AOM = {"0":[1000.0,483.83,463.74],"1":[1000.0,486.64,465.81],"2":[1000.0,489.76,468.11],"3":[1000.0,493.01,470.51],"4":[1000.0,496.4,473.0],"5":[1000.0,499.91,475.59],"6":[1000.0,503.54,478.28],"7":[1000.0,507.29,481.07],"8":[1000.0,481.2,454.9],"9":[1000.0,485.0,457.7],"10":[1000.0,488.8,460.6],"11":[1000.0,492.8,463.6],"12":[1000.0,496.8,466.8],"13":[1000.0,500.9,470.0],"14":[1000.0,513.6,473.4],"15":[1000.0,509.3,476.9],"16":[1000.0,513.6,480.5],"17":[1000.0,518.0,484.3],"18":[1000.0,522.6,488.3],"19":[1000.0,527.3,492.4],"20":[1000.0,532.2,496.6],"21":[1000.0,537.3,501.0],"22":[1000.0,542.6,505.6],"23":[1000.0,548.0,510.4],"24":[1000.0,553.7,515.4],"25":[1000.0,559.7,520.6],"26":[1000.0,565.8,526.0],"27":[1000.0,572.2,531.6],"28":[1000.0,578.8,537.4],"29":[1000.0,585.7,543.5],"30":[1000.0,592.8,549.8],"31":[1000.0,600.2,556.3],"32":[1000.0,607.8,563.2],"33":[1000.0,615.7,570.2],"34":[1000.0,623.9,577.6],"35":[1000.0,632.3,585.2],"36":[1000.0,641.0,593.0],"37":[1000.0,650.0,601.2],"38":[1000.0,659.3,609.7],"39":[1000.0,668.9,618.5],"40":[1000.0,678.7,627.5],"41":[1000.0,688.9,636.9],"42":[1000.0,678.7,646.7],"43":[1000.0,710.1,656.7],"44":[1000.0,721.2,667.2],"45":[1000.0,732.6,677.9],"46":[1000.0,744.3,689.1],"47":[1000.0,756.4,700.6],"48":[1000.0,768.7,712.5],"49":[1000.0,781.4,724.8],"50":[1000.0,794.5,737.4],"51":[1000.0,807.8,750.5],"52":[1000.0,821.5,764.0],"53":[1000.0,835.6,777.8],"54":[1000.0,849.9,792.1],"55":[1000.0,864.6,806.7],"56":[1000.0,879.6,821.7],"57":[1000.0,894.9,837.2],"58":[1000.0,910.5,853.0],"59":[1000.0,926.4,869.2],"60":[1000.0,942.5,885.7],"61":[1000.0,958.9,902.6],"62":[1000.0,975.5,919.8],"63":[1000.0,992.2,937.2],"64":[1000.0,1009.1,954.9],"65":[1000.0,1026.2,972.8],"66":[1000.0,1043.4,990.9],"67":[1000.0,1060.7,1009.2],"68":[1000.0,1078.0,1027.5],"69":[1000.0,1095.4,1045.9],"70":[1000.0,1112.9,1064.3],"71":[1000.0,1147.9,1082.7],"72":[1002.0,1147.9,1101.2],"73":[1004.0,1165.5,1119.6],"74":[1006.0,1183.0,1138.0],"75":[1008.0,1200.7,1156.5],"76":[0.0,1218.4,1175.0],"77":[0.0,1236.2,1193.6],"78":[0.0,1254.1,1212.4],"79":[0.0,1272.3,1231.4],"80":[0.0,1290.8,1250.8]};
+  const DB_LEGACY = {"0":[22.9,18.62,0.0,0.0,20.82,16.24,0.0,0.0,7.17,6.44],"1":[23.83,19.54,0.0,0.0,21.11,16.42,0.0,0.0,7.26,6.51],"2":[24.66,20.36,0.0,0.0,21.44,16.64,0.0,0.0,7.38,6.6],"3":[25.5,21.19,0.0,0.0,21.8,16.87,0.0,0.0,7.49,6.7],"4":[26.33,22.0,0.0,0.0,22.18,17.14,0.0,0.0,7.63,6.79],"5":[27.26,22.82,0.0,0.0,22.56,17.41,0.0,0.0,7.76,6.9],"6":[28.28,23.73,0.0,0.0,22.89,17.71,0.0,0.0,7.9,7.0],"7":[29.29,24.54,0.0,0.0,23.25,18.03,0.0,0.0,8.05,7.12],"8":[30.31,25.37,0.0,0.0,23.62,18.36,0.0,0.0,8.2,7.23],"9":[31.33,26.19,0.0,0.0,24.02,18.72,0.0,0.0,8.36,7.35],"10":[32.35,27.09,0.0,0.0,24.44,19.09,0.0,0.0,8.52,7.47],"11":[33.37,27.9,0.0,0.0,24.89,19.48,0.0,0.0,8.7,7.61],"12":[34.39,28.71,0.0,0.0,25.34,19.88,0.0,0.0,8.87,7.74],"13":[35.41,29.52,0.0,0.0,25.81,20.3,0.0,0.0,9.06,7.88],"14":[36.43,30.42,0.0,0.0,26.27,20.72,0.0,0.0,9.24,8.02],"15":[37.45,31.22,0.0,0.0,26.75,21.16,0.0,0.0,9.43,8.17],"16":[38.74,32.03,36.43,30.13,27.23,21.62,24.02,19.07,9.63,8.33],"17":[40.04,32.84,37.66,30.88,27.71,22.09,24.43,19.48,9.83,8.49],"18":[41.32,33.64,38.87,31.64,28.2,22.57,24.86,19.9,10.04,8.66],"19":[42.62,34.53,40.09,32.48,28.7,23.07,25.31,20.34,10.25,8.82],"20":[43.83,35.33,41.23,33.23,29.21,23.58,25.75,20.8,10.46,9.01],"21":[45.11,36.14,42.44,34.0,29.72,24.5,26.21,21.61,10.69,9.2],"22":[46.41,36.94,43.65,34.75,30.26,25.3,26.68,22.31,10.92,9.39],"23":[47.71,37.83,44.87,35.58,30.83,26.21,27.19,23.11,11.17,9.59],"24":[49.0,38.63,46.08,36.34,31.41,26.69,27.7,23.53,11.42,9.81],"25":[50.29,39.42,47.31,37.08,32.03,27.21,28.25,23.99,11.69,10.04],"26":[51.4,40.21,48.34,37.83,32.68,27.75,28.82,24.47,11.97,10.27],"27":[52.5,41.01,49.38,38.57,33.35,28.31,29.41,24.97,12.26,10.5],"28":[53.61,41.89,50.42,39.4,34.07,28.91,30.04,25.49,12.56,10.76],"29":[54.72,42.68,51.47,40.15,34.81,29.52,30.69,26.03,12.88,11.03],"30":[54.9,44.29,51.63,41.66,35.6,30.18,31.39,26.61,13.22,11.3],"31":[56.65,45.91,53.28,43.18,36.42,30.86,32.12,27.21,13.58,11.6],"32":[58.3,47.42,54.83,44.6,37.27,31.57,32.87,27.84,13.95,11.9],"33":[60.05,49.01,56.48,46.1,38.17,32.32,33.66,28.51,14.33,12.22],"34":[61.72,50.53,58.05,47.53,39.11,33.11,34.48,29.2,14.74,12.56],"35":[63.47,52.13,59.7,49.03,40.08,33.93,35.34,29.91,15.17,12.91],"36":[65.5,54.08,61.6,50.87,41.09,34.79,36.24,30.68,15.62,13.28],"37":[67.53,55.95,63.52,52.63,42.42,35.69,37.41,31.48,16.09,13.67],"38":[70.05,57.92,65.89,54.48,43.25,36.63,38.14,32.3,16.58,14.07],"39":[71.59,59.87,67.34,56.31,44.4,37.62,39.16,33.17,17.11,14.5],"40":[73.61,61.73,69.24,58.06,45.59,38.64,40.21,34.08,17.65,14.96],"41":[75.73,63.68,71.23,59.9,46.84,39.71,41.3,35.02,18.23,15.43],"42":[77.75,65.61,73.14,61.71,48.13,40.83,42.45,36.01,18.83,15.93],"43":[79.78,67.46,75.05,63.45,49.48,42.0,43.63,37.03,19.52,16.49],"44":[81.81,69.4,76.95,65.28,50.89,43.21,44.87,38.11,20.48,17.29],"45":[83.82,71.34,78.84,67.1,52.34,44.48,46.15,39.23,21.51,18.14],"46":[86.46,73.93,81.32,69.54,53.87,45.81,47.5,40.39,22.62,19.06],"47":[89.19,76.47,83.9,71.93,55.44,47.19,48.89,41.61,23.81,20.05],"48":[91.83,79.09,86.38,74.39,57.08,48.64,50.33,42.89,25.1,21.12],"49":[94.51,81.75,88.89,76.9,58.79,50.14,51.84,44.22,26.47,22.26],"50":[97.27,84.41,91.49,79.39,60.57,51.72,53.41,45.61,27.97,23.5],"51":[99.92,87.39,93.98,82.2,62.41,53.37,55.04,47.06,29.58,24.83],"52":[102.56,90.41,96.48,85.04,64.33,55.09,56.73,48.59,31.31,26.28],"53":[105.23,93.36,98.98,87.81,66.34,56.9,58.5,50.17,32.69,27.15],"54":[108.0,96.44,101.59,90.7,68.44,58.78,60.35,51.83,34.16,28.38],"55":[110.68,99.54,104.11,93.63,70.63,60.75,62.28,53.56,35.73,29.65],"56":[113.88,102.49,107.12,96.41,72.92,62.82,64.3,55.4,37.39,31.07],"57":[117.2,105.37,110.23,99.1,75.34,64.96,66.44,57.29,40.53,32.88],"58":[120.42,108.35,113.27,101.91,77.87,67.23,68.67,59.29,42.54,35.28],"59":[123.78,111.35,116.43,104.73,80.55,69.6,71.02,61.37,44.69,37.05],"60":[127.05,114.26,119.5,107.47,82.02,72.09,72.33,63.57,47.0,38.96],"61":[130.19,117.08,122.45,110.12,83.4,74.72,73.55,65.88,49.45,40.58],"62":[133.22,119.92,125.31,112.79,84.77,77.49,74.76,68.33,52.14,42.78],"63":[136.37,122.66,128.27,115.37,86.15,80.3,75.97,70.81,53.76,44.64],"64":[139.43,125.51,131.15,118.06,87.53,82.19,77.18,72.48,56.8,47.19],"65":[142.49,128.36,134.02,120.74,88.91,84.09,78.41,74.16,60.08,49.94],"66":[145.62,131.28,136.97,123.49,90.41,85.59,79.91,75.66,63.66,52.92],"67":[148.82,134.27,139.98,126.29,93.41,88.59,82.91,78.66,67.48,56.21],"68":[152.08,137.33,143.06,129.17,97.41,92.59,86.91,82.66,71.64,59.74],"69":[155.42,140.46,146.19,132.11,102.41,97.59,91.91,87.66,76.15,63.56],"70":[158.83,143.66,149.39,135.13,108.41,103.59,97.91,93.66,81.0,67.77],"71":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,93.52,78.69],"72":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.57,83.9],"73":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,106.09,89.52],"74":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,113.11,95.59],"75":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,120.65,102.15],"76":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,128.74,109.22],"77":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,137.41,116.88],"78":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,146.69,125.15],"79":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,156.63,134.11],"80":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,167.32,143.88]};
+  const DB_GOV = {"0":[82.06,82.02,0.0,0.0],"1":[82.39,82.17,0.0,0.0],"2":[82.56,82.22,0.0,0.0],"3":[82.73,82.26,0.0,0.0],"4":[82.85,82.31,0.0,0.0],"5":[82.99,82.35,0.0,0.0],"6":[83.12,82.37,0.0,0.0],"7":[83.24,82.4,0.0,0.0],"8":[83.34,82.43,0.0,0.0],"9":[83.43,82.46,0.0,0.0],"10":[83.48,82.48,0.0,0.0],"11":[83.54,82.5,0.0,0.0],"12":[83.56,82.51,0.0,0.0],"13":[83.54,82.53,0.0,0.0],"14":[83.52,82.53,0.0,0.0],"15":[83.47,82.53,0.0,0.0],"16":[83.4,82.54,0.0,0.0],"17":[83.32,82.54,0.0,0.0],"18":[83.25,82.55,0.0,0.0],"19":[83.17,82.55,0.0,0.0],"20":[83.1,82.57,75.19,73.51],"21":[83.06,82.58,75.19,73.55],"22":[83.03,82.59,75.19,73.59],"23":[83.02,82.61,75.19,73.63],"24":[83.03,82.64,75.19,73.66],"25":[83.08,82.68,75.19,73.7],"26":[83.15,82.71,75.19,73.74],"27":[83.23,82.75,75.21,73.78],"28":[83.32,82.82,75.25,73.63],"29":[83.43,82.85,75.3,73.89],"30":[83.55,82.92,75.35,73.95],"31":[83.68,82.98,75.95,74.03],"32":[83.32,83.06,76.01,74.11],"33":[84.0,83.12,76.08,74.21],"34":[84.14,83.22,76.17,74.32],"35":[84.36,83.31,76.25,74.45],"36":[84.56,83.42,76.34,74.59],"37":[84.78,83.53,76.44,74.75],"38":[85.01,83.65,76.56,74.93],"39":[82.57,83.78,76.71,75.13],"40":[85.53,83.91,76.87,75.34],"41":[85.81,84.08,77.62,75.58],"42":[86.12,82.45,77.82,75.85],"43":[86.45,84.46,78.07,76.15],"44":[86.82,84.67,78.35,76.47],"45":[87.2,84.93,78.68,76.83],"46":[87.61,85.22,79.09,77.12],"47":[88.05,85.52,79.53,77.27],"48":[88.56,85.86,80.01,77.45],"49":[89.12,86.23,80.55,77.66],"50":[89.7,86.64,81.12,77.88],"51":[90.33,87.08,81.73,78.14],"52":[91.02,87.53,82.35,78.42],"53":[91.75,88.05,83.05,78.74],"54":[92.52,88.57,83.75,79.08],"55":[93.34,89.15,84.51,79.47],"56":[94.2,89.78,85.24,79.9],"57":[95.12,90.45,85.99,80.4],"58":[97.09,91.16,86.77,80.91],"59":[99.12,91.94,87.58,81.48],"60":[102.23,92.78,88.37,82.11]};
+  const DB_WL = {"0":[9.9,8.0,1385.0,1263.0],"1":[10.0,8.1,1393.0,1268.0],"2":[10.1,8.1,1411.0,1280.0],"3":[10.2,8.2,1431.0,1294.0],"4":[10.3,8.3,1451.0,1307.0],"5":[10.4,8.4,1472.0,1322.0],"6":[10.5,8.5,1494.0,1337.0],"7":[10.6,8.6,1518.0,1353.0],"8":[10.8,8.8,1543.0,1370.0],"9":[10.9,8.9,1569.0,1388.0],"10":[11.0,9.1,1596.0,1406.0],"11":[11.1,9.3,1625.0,1425.0],"12":[11.3,9.5,1655.0,1445.0],"13":[11.4,9.7,1685.0,1466.0],"14":[11.5,9.9,1715.0,1487.0],"15":[11.7,10.1,1745.0,1509.0],"16":[11.8,10.3,1776.0,1532.0],"17":[12.0,10.5,1807.0,1557.0],"18":[12.1,10.8,1839.0,1582.0],"19":[12.3,11.0,1871.0,1608.0],"20":[12.4,11.2,1904.0,1635.0],"21":[12.6,11.5,1938.0,1663.0],"22":[12.7,11.8,1972.0,1692.0],"23":[12.9,12.0,2009.0,1723.0],"24":[13.1,12.3,2047.0,1755.0],"25":[13.2,12.7,2086.0,1788.0],"26":[13.4,13.0,2127.0,1823.0],"27":[13.6,13.3,2171.0,1860.0],"28":[13.8,13.7,2216.0,1898.0],"29":[14.0,14.0,2264.0,1937.0],"30":[14.2,14.2,2314.0,1979.0],"31":[14.4,14.4,2366.0,2022.0],"32":[14.6,14.6,2420.0,2068.0],"33":[14.9,14.9,2477.0,2115.0],"34":[15.1,15.1,2536.0,2165.0],"35":[15.3,15.3,2598.0,2217.0],"36":[15.6,15.6,2662.0,2271.0],"37":[15.8,15.8,2729.0,2327.0],"38":[16.1,16.1,2798.0,2386.0],"39":[16.3,16.3,2871.0,2448.0],"40":[16.6,16.6,2947.0,2512.0],"41":[16.9,16.9,3026.0,2579.0],"42":[17.2,17.2,3109.0,2648.0],"43":[17.5,17.5,3195.0,2721.0],"44":[17.8,17.8,3286.0,2797.0],"45":[18.1,18.1,3380.0,2877.0],"46":[18.5,18.5,3479.0,2960.0],"47":[18.9,18.9,3583.0,3047.0],"48":[19.2,19.2,3692.0,3139.0],"49":[19.6,19.6,3806.0,3235.0],"50":[20.0,20.0,3926.0,3336.0],"51":[20.4,20.4,4053.0,3443.0],"52":[21.3,20.8,4187.0,3555.0],"53":[22.3,21.3,4329.0,3675.0],"54":[23.3,21.8,4480.0,3801.0],"55":[24.4,22.3,4641.0,3936.0],"56":[34.0,32.8,4814.0,4079.0],"57":[38.3,34.3,5000.0,4232.0],"58":[42.9,35.9,5199.0,4397.0],"59":[45.0,37.6,5415.0,4574.0],"60":[47.2,39.5,5647.0,4764.0],"61":[52.5,43.9,5900.0,4971.0],"62":[55.3,46.2,6173.0,5195.0],"63":[58.3,48.7,6470.0,5438.0],"64":[61.5,51.4,6793.0,5704.0],"65":[64.9,54.3,7144.0,5995.0],"66":[68.7,57.5,7527.0,6312.0],"67":[72.7,60.9,7944.0,6659.0],"68":[77.1,64.6,8399.0,7039.0],"69":[81.8,68.7,8895.0,7454.0],"70":[86.9,73.1,9435.0,7907.0],"71":[92.5,77.8,0.0,0.0],"72":[98.5,83.0,0.0,0.0],"73":[104.9,88.5,0.0,0.0],"74":[111.9,94.5,0.0,0.0],"75":[119.3,101.0,0.0,0.0],"76":[127.3,108.0,0.0,0.0],"77":[135.9,115.6,0.0,0.0],"78":[145.1,123.8,0.0,0.0],"79":[154.9,132.6,0.0,0.0],"80":[165.5,142.3,0.0,0.0]};
+
+  const RATE_HAPPY_60 = {
+    male: { 20:105.72,21:110.16,22:114.86,23:119.86,24:124.64,25:130.29,26:136.32,27:142.20,28:149.09,29:156.49,30:163.84,31:172.40,32:181.66,33:191.04,34:201.93,35:213.82,36:226.02,37:240.20,38:255.84,39:272.36,40:291.62,41:313.10,42:336.37,43:363.78,44:395.15,45:430.30,46:472.32,47:521.98,48:580.19,49:652.79,50:743.39 },
+    female: { 20:111.70,21:116.35,22:121.28,23:126.52,24:131.56,25:137.47,26:143.78,27:149.96,28:157.15,29:164.87,30:172.57,31:181.49,32:191.14,33:200.93,34:212.25,35:224.60,36:237.37,37:252.13,38:268.42,39:285.66,40:305.69,41:328.09,42:352.41,43:380.98,44:413.67,45:450.34,46:494.23,47:546.10,48:606.97,49:682.79,50:777.42 }
+  };
+  const RATE_8560_G15 = {
+    male: { 20:35.97,21:37.29,22:38.68,23:40.15,24:41.70,25:43.35,26:45.11,27:46.99,28:49.01,29:51.17,30:53.50,31:56.01,32:58.72,33:61.66,34:64.84,35:68.31,36:72.10,37:76.25,38:80.81,39:85.84,40:91.42,41:97.63,42:104.57,43:112.38,44:121.21,45:131.28,46:142.76,47:155.97,48:171.34,49:189.46,50:211.17,51:237.68,52:270.86,53:313.68,54:371.20,55:452.84 },
+    female: { 20:34.18,21:35.54,22:36.98,23:38.50,24:40.12,25:41.84,26:43.67,27:45.62,28:47.71,29:49.95,30:52.35,31:54.93,32:57.72,33:60.73,34:63.98,35:67.52,36:71.38,37:75.59,38:80.21,39:85.30,40:90.92,41:97.16,42:104.13,43:111.96,44:120.81,45:130.90,46:142.45,47:155.80,48:171.41,49:189.91,50:212.17,51:239.47,52:273.79,53:318.23,54:378.14,55:463.41 }
+  };
+  const PV_ANNUITY_8560 = { 1:1396.19,2:1314.48,3:1230.31,4:1143.62,5:1054.33,6:962.36,7:867.63,8:770.06,9:669.56,10:566.05,11:459.43,12:349.62,13:236.50,14:120.00 };
+
+  const RATE_FLEXI_9055 = {
+    male: { 20:63.91,21:66.76,22:69.80,23:73.04,24:76.51,25:80.26,26:84.27,27:88.60,28:93.28,29:98.37,30:103.91,31:109.93,32:116.53,33:123.80,34:131.81,35:140.68,36:150.54,37:161.64,38:174.12,39:188.25,40:204.46,41:223.18,42:244.96,43:270.72,44:301.59,45:339.08,46:385.95,47:445.58,48:524.63,49:633.46,50:793.75 },
+    female: { 20:71.14,21:74.21,22:77.50,23:81.00,24:84.75,25:88.77,26:93.09,27:97.75,28:102.78,29:108.22,30:114.12,31:120.57,32:127.62,33:135.34,34:143.83,35:153.26,36:163.74,37:175.45,38:188.61,39:203.57,40:220.63,41:240.26,42:263.14,43:290.11,44:322.27,45:361.39,46:409.90,47:471.44,48:552.50,49:663.32,50:824.93 }
+  };
+  const RATE_FLEXI_9060 = {
+    male: { 20:47.56,21:49.53,22:51.63,23:53.86,24:56.22,25:58.74,26:61.43,27:64.32,28:67.40,29:70.71,30:74.25,31:78.08,32:82.23,33:86.71,34:91.58,35:96.85,36:102.65,37:109.01,38:115.99,39:123.68,40:132.27,41:141.86,42:152.59,43:164.70,44:178.55,45:194.38,46:212.66,47:234.17,48:254.84,49:284.64,50:321.06,51:352.42,52:400.02,53:471.96,54:571.41,55:702.62 },
+    female: { 20:53.83,21:55.98,22:58.25,23:60.66,24:63.23,25:65.96,26:68.87,27:71.97,28:75.28,29:78.83,30:82.65,31:86.76,32:91.18,33:95.94,34:101.13,35:106.77,36:112.92,37:119.63,38:127.00,39:135.17,40:144.21,41:154.25,42:165.49,43:178.21,44:192.62,45:209.07,46:228.04,47:250.23,48:272.22,49:302.94,50:340.26,51:374.61,52:424.72,53:498.48,54:599.43,55:734.07 }
+  };
+  const RATE_FLEXI_9065 = {
+    male: { 20:35.50,21:36.89,22:38.37,23:39.94,24:41.61,25:43.37,26:45.24,27:47.22,28:49.31,29:51.57,30:53.97,31:56.54,32:59.28,33:62.21,34:65.38,35:68.79,36:72.48,37:76.46,38:80.77,39:85.49,40:90.64,41:96.28,42:102.44,43:109.30,44:116.88,45:125.31,46:134.72,47:145.34,48:157.42,49:171.13,50:186.87,51:205.32,52:226.86,53:252.52,54:283.66,55:321.81,56:370.27,57:429.37,58:494.51,59:576.20,60:692.69 },
+    female: { 20:40.87,21:42.41,22:44.04,23:45.75,24:47.56,25:49.46,26:51.48,27:53.63,28:55.91,29:58.34,30:60.91,31:63.65,32:66.59,33:69.75,34:73.13,35:76.76,36:80.65,37:84.86,38:89.45,39:94.41,40:99.81,41:105.70,42:112.13,43:119.26,44:127.13,45:135.84,46:145.52,47:156.43,48:168.77,49:182.76,50:198.74,51:217.31,52:239.03,53:264.63,54:295.44,55:333.16,56:380.03,57:432.73,58:494.81,59:576.21,60:692.77 }
+  };
+  const RATE_FLEXI_905_D55 = {
+    male: { 20:344.22,21:352.35,22:360.69,23:369.36,24:378.25,25:387.43,26:396.95,27:406.73,28:416.82,29:427.33,30:438.14,31:449.35,32:461.00,33:472.99,34:485.58,35:498.57,36:512.14,37:526.28,38:541.04,39:556.51,40:572.54,41:589.53,42:607.13,43:625.93,44:645.52,45:666.46,46:688.60,47:712.08,48:737.56,49:764.58,50:793.76 },
+    female: { 20:388.97,21:397.60,22:406.44,23:415.50,24:424.87,25:434.46,26:444.29,27:454.48,28:464.93,29:475.67,30:486.81,31:498.25,32:510.07,33:522.31,34:534.89,35:548.02,36:561.53,37:575.52,38:590.08,39:605.07,40:620.84,41:637.09,42:654.16,43:671.88,44:690.53,45:709.98,46:730.62,47:752.11,48:775.05,49:799.04,50:824.92 }
+  };
+  const RATE_FLEXI_905_D60 = {
+    male: { 20:269.88,21:276.45,22:283.19,23:290.15,24:297.38,25:304.81,26:312.45,27:320.36,28:328.60,29:337.08,30:345.80,31:354.96,32:364.40,33:374.13,34:384.35,35:394.95,36:405.88,37:417.45,38:429.40,39:441.76,40:454.91,41:468.51,42:482.78,43:497.83,44:513.50,45:530.28,46:547.72,47:566.56,48:586.34,49:607.70,50:630.28,51:654.72,52:681.17,53:709.71,54:741.31,55:776.51 },
+    female: { 20:312.28,21:319.28,22:326.53,23:333.94,24:341.54,25:349.36,26:357.46,27:365.75,28:374.26,29:383.09,30:392.20,31:401.54,32:411.22,33:421.23,34:431.54,35:442.16,36:453.25,37:464.67,38:476.42,39:488.79,40:501.52,41:514.73,42:528.60,43:542.91,44:557.99,45:573.69,46:590.18,47:607.51,48:625.54,49:644.84,50:664.88,51:686.53,52:709.21,53:733.76,54:760.01,55:788.15 }
+  };
+  const RATE_FLEXI_905_D65 = {
+    male: { 20:216.51,21:221.94,22:227.53,23:233.28,24:239.28,25:245.48,26:251.86,27:258.45,28:265.26,29:272.39,30:279.75,31:287.35,32:295.21,33:303.50,34:312.06,35:320.89,36:330.03,37:339.73,38:349.77,39:360.16,40:371.06,41:382.56,42:394.48,43:407.00,44:420.29,45:434.08,46:448.82,47:464.33,48:480.76,49:498.36,50:516.72,51:536.86,52:557.90,53:581.22,54:606.04,55:633.40 },
+    female: { 20:257.25,21:263.12,22:269.20,23:275.46,24:281.87,25:288.45,26:295.22,27:302.26,28:309.49,29:316.91,30:324.54,31:332.42,32:340.62,33:349.06,34:357.73,35:366.68,36:376.05,37:385.71,38:395.66,39:405.99,40:416.81,41:427.97,42:439.51,43:451.73,44:464.33,45:477.47,46:491.39,47:505.78,48:520.85,49:536.87,50:553.48,51:571.26,52:589.93,53:609.77,54:630.94,55:653.60 }
+  };
+  const RATE_PRO901_D55 = {
+    male: { 20:2256.54,21:2301.01,22:2346.46,23:2393.48,24:2441.60,25:2490.82,26:2541.69,27:2593.98,28:2647.51,29:2702.34,30:2759.40,31:2817.86,32:2877.74,33:2939.87,34:3003.94,35:3069.59,36:3137.84,37:3208.34,38:3280.65,39:3356.46,40:3434.45,41:3515.35,42:3599.84,43:3686.65,44:3777.55,45:3872.05,46:3969.71,47:4073.08,48:4179.44,49:4292.71,50:4409.77 },
+    female: { 20:2552.29,21:2599.88,22:2648.47,23:2698.07,24:2749.17,25:2801.39,26:2854.72,27:2909.34,28:2965.63,29:3023.17,30:3081.97,31:3142.72,32:3205.01,33:3268.69,34:3334.53,35:3402.21,36:3471.46,37:3543.37,38:3617.23,39:3692.87,40:3771.35,41:3852.33,42:3935.31,43:4021.91,44:4111.18,45:4203.09,46:4299.53,47:4398.55,48:4502.52,49:4610.17,50:4722.92 }
+  };
+  const RATE_PRO901_D60 = {
+    male: { 20:1900.62,21:1938.78,22:1977.82,23:2018.30,24:2059.81,25:2102.32,26:2145.86,27:2190.61,28:2237.11,29:2284.80,30:2333.70,31:2383.83,32:2436.26,33:2490.06,34:2545.27,35:2602.29,36:2661.75,37:2722.82,38:2785.53,39:2851.56,40:2919.48,41:2989.31,42:3062.00,43:3138.01,44:3216.21,45:3297.47,46:3383.03,47:3471.16,48:3563.64,49:3660.64,50:3760.73,51:3868.11,52:3978.91,53:4097.62,54:4221.26,55:4296.43 },
+    female: { 20:2192.91,21:2234.26,22:2276.49,23:2319.64,24:2363.70,25:2409.04,26:2455.62,27:2503.22,28:2551.89,29:2601.89,30:2653.51,31:2706.31,32:2760.35,33:2816.11,34:2873.65,35:2932.56,36:2992.88,37:3055.14,38:3119.63,39:3185.75,40:3253.50,41:3324.05,42:3396.85,43:3471.52,44:3548.96,45:3629.60,46:3712.41,47:3798.60,48:3888.55,49:3981.01,50:4078.61,51:4179.73,52:4283.85,53:4395.08,54:4404.59,55:4430.00 }
+  };
+  const RATE_NEXT901_D55 = {
+    male: { 20:2135.50,21:2177.59,22:2220.60,23:2265.10,24:2310.64,25:2357.22,26:2405.36,27:2454.85,28:2505.51,29:2557.39,30:2611.40,31:2666.71,32:2723.38,33:2782.18,34:2842.81,35:2904.94,36:2969.53,37:3036.25,38:3104.69,39:3176.42,40:3250.24,41:3326.79,42:3406.75,43:3488.90,44:3574.93,45:3664.37,46:3756.78,47:3854.61,48:3955.26,49:4062.46,50:4173.23 },
+    female: { 20:2415.39,21:2460.43,22:2506.41,23:2553.35,24:2601.71,25:2651.13,26:2701.60,27:2753.28,28:2806.56,29:2861.01,30:2916.66,31:2974.15,32:3033.10,33:3093.37,34:3155.67,35:3219.72,36:3285.26,37:3353.31,38:3423.21,39:3494.79,40:3569.06,41:3645.70,42:3724.23,43:3806.18,44:3890.66,45:3977.65,46:4068.91,47:4162.62,48:4261.01,49:4362.88,50:4469.60 }
+  };
+  const RATE_NEXT901_D60 = {
+    male: { 20:1799.42,21:1835.55,22:1872.52,23:1910.84,24:1950.14,25:1990.39,26:2031.61,27:2073.98,28:2118.00,29:2163.15,30:2209.45,31:2256.92,32:2306.55,33:2357.49,34:2409.76,35:2463.73,36:2520.04,37:2577.85,38:2637.22,39:2699.74,40:2764.05,41:2830.16,42:2898.98,43:2970.94,44:3044.98,45:3121.90,46:3202.91,47:3286.35,48:3373.91,49:3465.74,50:3560.50,51:3662.17,52:3767.06,53:3879.46,54:3996.51,55:4120.70 },
+    female: { 20:2076.16,21:2115.30,22:2155.29,23:2196.14,24:2237.85,25:2280.77,26:2324.87,27:2369.94,28:2416.02,29:2463.36,30:2512.23,31:2562.23,32:2613.39,33:2666.18,34:2720.65,35:2776.43,36:2833.53,37:2892.48,38:2953.54,39:3016.14,40:3080.27,41:3147.07,42:3216.00,43:3286.70,44:3360.01,45:3436.35,46:3514.75,47:3596.35,48:3681.51,49:3769.05,50:3861.47,51:3957.20,52:4055.78,53:4161.08,54:4205.54,55:4250.00 }
+  };
+
+  const RIDERS_14 = [
+    {
+      id: "elite", cat: "สุขภาพ", name: "1. อีลิท เฮลท์ พลัส (Elite Health Plus)",
+      plans: ["แผน 1 (20 ล้านบาท)", "แผน 2 (40 ล้านบาท)", "แผน 3 (75 ล้านบาท)", "แผน 4 (100 ล้านบาท)"],
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S1[age]; return row ? row[planIdx] : 0; }
+    },
+    {
+      id: "dhealth", cat: "สุขภาพ", name: "2. ดี เฮลท์ ไลต์ (D Health Lite 5 ลบ.)",
+      plans: ["5 ล้าน (ไม่มี Deduct)", "5 ล้าน (Deduct 30,000)", "5 ล้าน (Deduct 50,000)", "5 ล้าน (Deduct 100,000)"],
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S1[age]; return row ? row[(gender === "male" ? 4 : 8) + planIdx] : 0; }
+    },
+    {
+      id: "extra", cat: "สุขภาพ", name: "3. เหมาจ่าย เอ็กซ์ตร้า (Extra N)",
+      plans: ["แผน 1 (2 แสน / ห้อง 2,000)", "แผน 2 (4 แสน / ห้อง 3,000)", "แผน 3 (5 แสน / ห้อง 4,000)"],
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S1[age]; return row ? row[(gender === "male" ? 12 : 15) + planIdx] : 0; }
+    },
+    {
+      id: "opd", cat: "สุขภาพ", name: "4. ผู้ป่วยนอกเหมาจ่าย (OPD เหมาจ่าย)",
+      plans: ["วงเงิน 15,000 บ.", "วงเงิน 20,000 บ.", "วงเงิน 25,000 บ.", "วงเงิน 30,000 บ.", "วงเงิน 50,000 บ.", "วงเงิน 100,000 บ."],
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S1[age]; return row ? row[(gender === "male" ? 18 : 24) + planIdx] : 0; }
+    },
+    {
+      id: "dcare", cat: "โรคร้ายแรง", name: "5. ดี แคร์ (D Care 12 แผน • Rate/1,000)",
+      plans: [
+        "มะเร็ง (รุนแรง)", "หลอดเลือดหัวใจ (รุนแรง)", "เปลี่ยนอวัยวะ (รุนแรง)",
+        "ประสาทกล้ามเนื้อ (รุนแรง)", "โรคอื่นๆ (รุนแรง)", "โรคยอดฮิต (รุนแรง)",
+        "มะเร็ง (เริ่ม+รุนแรง)", "หลอดเลือดหัวใจ (เริ่ม+รุนแรง)", "เปลี่ยนอวัยวะ (เริ่ม+รุนแรง)",
+        "ประสาทกล้ามเนื้อ (เริ่ม+รุนแรง)", "โรคอื่นๆ (เริ่ม+รุนแรง)", "โรคยอดฮิต (เริ่ม+รุนแรง)"
+      ],
+      defaultPlan: 11,
+      hasSum: true,
+      sums: [500000, 1000000, 2000000, 3000000, 5000000],
+      defaultSum: 1000000,
+      calc(age, gender, planIdx, sum) {
+        const row = DB_S2[age];
+        if (!row) return 0;
+        const rate = row[(gender === "male" ? 0 : 12) + planIdx] || 0;
+        return Math.round((sum / 1000) * rate);
+      }
+    },
+    {
+      id: "ci", cat: "โรคร้ายแรง", name: "6. CI Perfect Care (เจอ จ่าย จบ)",
+      plans: ["ทุน 100,000 บ.", "ทุน 300,000 บ.", "ทุน 500,000 บ.", "ทุน 1,000,000 บ."],
+      defaultPlan: 3,
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S3[age]; return row ? row[(gender === "male" ? 0 : 4) + planIdx] : 0; }
+    },
+    {
+      id: "multiple_ci", cat: "โรคร้ายแรง", name: "7. มัลติเพิล ซีไอ (Multiple CI • Rate/1,000)",
+      plans: ["4 กลุ่ม 35 โรค"],
+      hasSum: true,
+      sums: [500000, 1000000, 2000000, 3000000],
+      defaultSum: 1000000,
+      calc(age, gender, planIdx, sum) {
+        const row = DB_S3[age];
+        if (!row) return 0;
+        return Math.round((sum / 1000) * (gender === "male" ? row[8] : row[9]));
+      }
+    },
+    {
+      id: "diabetes", cat: "โรคร้ายแรง", name: "8. คุ้มครองโรคเบาหวาน (Diabetes • Rate/1,000)",
+      plans: ["คุ้มครองภาวะแทรกซ้อนเบาหวาน"],
+      hasSum: true,
+      sums: [300000, 500000, 1000000],
+      defaultSum: 500000,
+      calc(age, gender, planIdx, sum) {
+        const row = DB_S3[age];
+        if (!row) return 0;
+        return Math.round((sum / 1000) * (gender === "male" ? row[10] : row[11]));
+      }
+    },
+    {
+      id: "careplus", cat: "โรคร้ายแรง", name: "9. แคร์ พลัส (Care Plus มะเร็ง+ไต)",
+      plans: ["วงเงิน 1,000,000 บ.", "วงเงิน 5,000,000 บ."],
+      defaultPlan: 1,
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S4[age]; return row ? row[(gender === "male" ? 0 : 2) + planIdx] : 0; }
+    },
+    {
+      id: "carecancer", cat: "โรคร้ายแรง", name: "10. แคร์ พลัส เฉพาะมะเร็ง (Care Plus Cancer)",
+      plans: ["วงเงิน 1,000,000 บ.", "วงเงิน 5,000,000 บ."],
+      defaultPlan: 1,
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S4[age]; return row ? row[(gender === "male" ? 4 : 6) + planIdx] : 0; }
+    },
+    {
+      id: "silver", cat: "โรคร้ายแรง", name: "11. ซิลเวอร์ พลัส (Alzheimer's / Stroke)",
+      plans: ["ทุน 1 ล้านบาท", "ทุน 2 ล้านบาท", "ทุน 3 ล้านบาท", "ทุน 4 ล้านบาท", "ทุน 5 ล้านบาท"],
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S4[age]; return row ? row[(gender === "male" ? 8 : 13) + planIdx] : 0; }
+    },
+    {
+      id: "tpd", cat: "ทุพพลภาพ", name: "12. ทุพพลภาพสิ้นเชิงถาวร (TPD)",
+      plans: ["ทุน 1 ล้านบาท", "ทุน 2 ล้านบาท", "ทุน 3 ล้านบาท", "ทุน 4 ล้านบาท"],
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S4[age]; return row ? row[(gender === "male" ? 18 : 22) + planIdx] : 0; }
+    },
+    {
+      id: "pa", cat: "อุบัติเหตุ", name: "13. อุบัติเหตุ PA Easy Plan",
+      plans: ["ทุน 300,000 บ.", "ทุน 500,000 บ.", "ทุน 1,000,000 บ."],
+      defaultPlan: 2,
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S4[age]; return row ? row[26 + planIdx] : 0; }
+    },
+    {
+      id: "daily", cat: "อื่นๆ", name: "14. ค่าชดเชยรายวัน (Daily Compensation)",
+      plans: ["วันละ 1,000 บ.", "วันละ 1,500 บ.", "วันละ 2,000 บ.", "วันละ 3,000 บ.", "วันละ 4,000 บ.", "วันละ 5,000 บ."],
+      defaultPlan: 2,
+      hasSum: false,
+      calc(age, gender, planIdx) { const row = DB_S4[age]; return row ? row[29 + planIdx] : 0; }
+    }
+  ];
+
+  let showSelectedOnly = false;
+  function toggleShowSelectedOnly() {
+    showSelectedOnly = !showSelectedOnly;
+    document.getElementById("btnFilterRiders").textContent = showSelectedOnly ? "📋 แสดงส่วนควบทั้งหมด 14 แบบ" : "👁️ แสดงเฉพาะส่วนควบที่เลือก";
+    updateRiderCardsVisibility();
+  }
+  function updateRiderCardsVisibility() {
+    RIDERS_14.forEach(r => {
+      const chk = document.getElementById("chk-" + r.id);
+      const card = document.getElementById("rider-card-" + r.id);
+      if (!card || !chk) return;
+      card.style.display = (showSelectedOnly && !chk.checked) ? "none" : "flex";
+    });
+  }
+
+  function initRidersUI() {
+    const container = document.getElementById("ridersContainer");
+    container.innerHTML = "";
+    RIDERS_14.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "rider-item";
+      div.id = "rider-card-" + r.id;
+      const defIdx = r.defaultPlan || 0;
+      const optionsHtml = r.plans.map((p, idx) => `<option value="${idx}" ${idx === defIdx ? "selected" : ""}>${p}</option>`).join("");
+      let sumSelectHtml = "";
+      if (r.hasSum) {
+        const sumOpts = r.sums.map(s => `<option value="${s}" ${s === r.defaultSum ? "selected" : ""}>ทุน ${s.toLocaleString("th-TH")} บ.</option>`).join("");
+        sumSelectHtml = `<select id="sum-${r.id}" onchange="recalculateAll()">${sumOpts}</select>`;
+      }
+      div.innerHTML = `
+        <div><span class="cat-pill">${r.cat}</span></div>
+        <div class="rider-top">
+          <label class="rider-check">
+            <input type="checkbox" id="chk-${r.id}" onchange="recalculateAll()" />
+            <span>${r.name}</span>
+          </label>
+          <span class="rider-prem-tag" id="prem-${r.id}">0 บ.</span>
+        </div>
+        <div class="rider-controls">
+          <select id="sel-${r.id}" onchange="recalculateAll()">${optionsHtml}</select>
+          ${sumSelectHtml}
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function calculateIRR(cashFlows) {
+    if (!Array.isArray(cashFlows) || cashFlows.length < 2) return "-";
+    const hasPos = cashFlows.some(v => v > 0);
+    const hasNeg = cashFlows.some(v => v < 0);
+    if (!hasPos || !hasNeg) return "-";
+
+    let rate = 0.03;
+    for (let iter = 0; iter < 600; iter++) {
+      let npv = 0, dNpv = 0;
+      for (let t = 0; t < cashFlows.length; t++) {
+        const cf = cashFlows[t];
+        npv += cf / Math.pow(1 + rate, t);
+        if (t > 0) dNpv -= (t * cf) / Math.pow(1 + rate, t + 1);
+      }
+      if (Math.abs(npv) < 1e-7) return (rate * 100).toFixed(2) + "%";
+      if (dNpv === 0) return "-";
+      const nextRate = rate - npv / dNpv;
+      if (!isFinite(nextRate) || nextRate <= -0.9999) return "-";
+      rate = nextRate;
+    }
+    return "-";
+  }
+
+  function recalculateAll() {
+    const clientName = document.getElementById("clientName").value || "-";
+    const gender = document.getElementById("clientGender").value;
+    const age = Math.max(0, Math.min(80, Number(document.getElementById("clientAge").value || 35)));
+    const taxRate = Number(document.getElementById("taxRate").value || 0);
+
+    document.getElementById("print-client-name").textContent = clientName;
+    document.getElementById("print-client-age").textContent = age;
+    document.getElementById("tax-rate-label").textContent = Math.round(taxRate * 100) + "%";
+
+    // --- 1. หมวดออมเงิน (Savings) ---
+    const savPlan = document.getElementById("savPlan").value;
+    const savSum = Math.max(0, Number(document.getElementById("savSum").value || 0));
+    let savRate = 0, savWarn = "";
+    if (savPlan !== "none") {
+      if (savPlan === "ss2516") {
+        if (age > 65) savWarn = "⚠️ รับประกันอายุ 0–65 ปี";
+        else if (savSum < 150000) savWarn = "⚠️ ทุนขั้นต่ำ 150,000 บาท";
+        else savRate = DB_SS2516[age] ? DB_SS2516[age][gender === "male" ? 0 : 1] : 0;
+      } else if (savPlan === "aom888") {
+        if (age > 75) savWarn = "⚠️ รับประกันอายุ 0–75 ปี";
+        else if (savSum < 50000) savWarn = "⚠️ ทุนขั้นต่ำ 50,000 บาท";
+        else savRate = DB_AOM[age] ? DB_AOM[age][0] : 0;
+      } else if (savPlan === "aom999") {
+        if (age > 80) savWarn = "⚠️ รับประกันอายุ 0–80 ปี";
+        else if (savSum < 100000) savWarn = "⚠️ ทุนขั้นต่ำ 100,000 บาท";
+        else savRate = DB_AOM[age] ? DB_AOM[age][gender === "male" ? 1 : 2] : 0;
+      }
+    }
+    const savAnnual = savRate > 0 ? Math.round((savSum / 1000) * savRate) : 0;
+    setWarn("warn-sav", savWarn);
+    document.getElementById("card-cat-sav").classList.toggle("selected", savPlan !== "none" && savAnnual > 0);
+
+    // --- 2. หมวดเกษียณอายุ (16 แบบ) ---
+    const penPlan = document.getElementById("penPlan").value;
+    const penSum = Math.max(0, Number(document.getElementById("penSum").value || 0));
+    let penRate = 0, penWarn = "";
+    if (penPlan !== "none") {
+      if (penPlan === "happy60") {
+        if (age < 20 || age > 50) penWarn = "⚠️ รับประกันอายุ 20–50 ปี";
+        else if (penSum < 200000) penWarn = "⚠️ ทุนขั้นต่ำ 200,000 บาท";
+        else penRate = RATE_HAPPY_60[gender][age] || 0;
+      } else if (penPlan === "8560g15") {
+        if (age < 20 || age > 55) penWarn = "⚠️ รับประกันอายุ 20–55 ปี";
+        else if (penSum < 100000) penWarn = "⚠️ ทุนขั้นต่ำ 100,000 บาท";
+        else penRate = RATE_8560_G15[gender][age] || 0;
+      } else if (penPlan.startsWith("flexi90")) {
+        let tbl = RATE_FLEXI_9060, maxA = 55, cont = true;
+        if (penPlan === "flexi9055") { tbl = RATE_FLEXI_9055; maxA = 50; }
+        else if (penPlan === "flexi9060") { tbl = RATE_FLEXI_9060; maxA = 55; }
+        else if (penPlan === "flexi9065") { tbl = RATE_FLEXI_9065; maxA = 60; }
+        else if (penPlan === "flexi905_d55") { tbl = RATE_FLEXI_905_D55; maxA = 50; cont = false; }
+        else if (penPlan === "flexi905_d60") { tbl = RATE_FLEXI_905_D60; maxA = 55; cont = false; }
+        else if (penPlan === "flexi905_d65") { tbl = RATE_FLEXI_905_D65; maxA = 55; cont = false; }
+        if (age < 20 || age > maxA) penWarn = `⚠️ รับประกันอายุ 20–${maxA} ปี`;
+        else if (penSum < 100000) penWarn = "⚠️ ทุนขั้นต่ำ 100,000 บาท";
+        else {
+          let r = tbl[gender][age] || 0;
+          if (cont && r > 0) {
+            if (penSum >= 1000000) r = Number((r * 0.98).toFixed(2));
+            else if (penSum >= 500000) r = Number((r * 0.985).toFixed(2));
+            else if (penSum >= 300000) r = Number((r * 0.99).toFixed(2));
+          }
+          penRate = r;
+        }
+      } else if (penPlan.startsWith("pro901_") || penPlan.startsWith("next901_")) {
+        const isPro = penPlan.startsWith("pro901_");
+        const d = penPlan.split("_")[1];
+        let maxA = 55, tbl = isPro ? RATE_PRO901_D60 : RATE_NEXT901_D60;
+        if (d === "d55") { maxA = 50; tbl = isPro ? RATE_PRO901_D55 : RATE_NEXT901_D55; }
+        else if (d === "d65") maxA = 60;
+        else if (d === "d70") maxA = 65;
+        if (age < 20 || age > maxA) penWarn = `⚠️ รับประกันอายุ 20–${maxA} ปี`;
+        else if (penSum < 50000) penWarn = "⚠️ ทุนขั้นต่ำ 50,000 บาท";
+        else {
+          let r = tbl[gender][age] || 0;
+          if (d === "d65") r = Number((r * 0.833).toFixed(2));
+          if (d === "d70") r = Number((r * 0.705).toFixed(2));
+          if (penSum >= 200000) r = Number((r * 0.876).toFixed(2));
+          else if (penSum >= 100000) r = Number((r * 0.916).toFixed(2));
+          penRate = r;
+        }
+      }
+    }
+    const penAnnual = penRate > 0 ? Math.round((penSum / 1000) * penRate) : 0;
+    setWarn("warn-pen", penWarn);
+    document.getElementById("card-cat-pen").classList.toggle("selected", penPlan !== "none" && penAnnual > 0);
+
+    // --- 3. หมวดวางแผนมรดก (Legacy) ---
+    const legPlan = document.getElementById("legPlan").value;
+    const legSum = Math.max(0, Number(document.getElementById("legSum").value || 0));
+    let legRate = 0, legWarn = "";
+    if (legPlan !== "none") {
+      if (legSum < 10000000) legWarn = "⚠️ ทุนมรดกขั้นต่ำ 10,000,000 บาท";
+      else if (!DB_LEGACY[age]) legWarn = "⚠️ อายุเกินเกณฑ์รับประกัน";
+      else {
+        const row = DB_LEGACY[age];
+        const m = gender === "male" ? 0 : 1;
+        if (legPlan === "leg995_std") legRate = row[0 + m];
+        else if (legPlan === "leg995_pref") legRate = row[2 + m];
+        else if (legPlan === "leg9910_std") legRate = row[4 + m];
+        else if (legPlan === "leg9910_pref") legRate = row[6 + m];
+        else if (legPlan === "leg9999") legRate = row[8 + m];
+        if (legRate === 0) legWarn = "⚠️ แบบ Preferred รับประกันอายุ 16–70 ปี";
+      }
+    }
+    const legAnnual = legRate > 0 ? Math.round((legSum / 1000) * legRate) : 0;
+    setWarn("warn-leg", legWarn);
+    document.getElementById("card-cat-leg").classList.toggle("selected", legPlan !== "none" && legAnnual > 0);
+
+    // --- 4. หมวดวางแผนสุขภาพ (สัญญาหลัก) ---
+    const hlthPlan = document.getElementById("hlthPlan").value;
+    const hlthSum = Math.max(0, Number(document.getElementById("hlthSum").value || 0));
+    let hlthRate = 0, hlthWarn = "";
+    if (hlthPlan !== "none") {
+      if (hlthPlan === "smart9920") {
+        if (age > 70) hlthWarn = "⚠️ รับประกันอายุ 0–70 ปี";
+        else if (hlthSum < 200000) hlthWarn = "⚠️ ทุนขั้นต่ำ 200,000 บาท";
+        else {
+          const row = DB_WL[age];
+          hlthRate = row ? Number((row[gender === "male" ? 2 : 3] / 100).toFixed(2)) : 0;
+        }
+      } else if (hlthPlan === "wl9999") {
+        if (hlthSum < 50000) hlthWarn = "⚠️ ทุนขั้นต่ำ 50,000 บาท";
+        else {
+          const row = DB_WL[age];
+          hlthRate = row ? row[gender === "male" ? 0 : 1] : 0;
+        }
+      }
+    }
+    const hlthAnnual = hlthRate > 0 ? Math.round((hlthSum / 1000) * hlthRate) : 0;
+    setWarn("warn-hlth", hlthWarn);
+    document.getElementById("card-cat-hlth").classList.toggle("selected", hlthPlan !== "none" && hlthAnnual > 0);
+
+    // --- 5. หมวดข้าราชการสุขสันต์ (เปี่ยมสุข) ---
+    const govPlan = document.getElementById("govPlan").value;
+    const govSum = Math.max(0, Number(document.getElementById("govSum").value || 0));
+    let govRate = 0, govWarn = "";
+    if (govPlan !== "none") {
+      if (govPlan === "ps2015") {
+        if (age > 60) govWarn = "⚠️ รับประกันอายุ 0–60 ปี";
+        else if (govSum < 100000) govWarn = "⚠️ ทุนขั้นต่ำ 100,000 บาท";
+        else {
+          let base = DB_GOV[age] ? DB_GOV[age][gender === "male" ? 0 : 1] : 0;
+          let disc = govSum >= 600000 ? 4 : (govSum >= 300000 ? 3 : (govSum >= 200000 ? 1 : 0));
+          govRate = base > 0 ? Number((base - disc).toFixed(2)) : 0;
+        }
+      } else if (govPlan === "ps2515") {
+        if (age < 20 || age > 60) govWarn = "⚠️ รับประกันอายุ 20–60 ปี";
+        else if (govSum < 100000) govWarn = "⚠️ ทุนขั้นต่ำ 100,000 บาท";
+        else {
+          let base = DB_GOV[age] ? DB_GOV[age][gender === "male" ? 2 : 3] : 0;
+          let disc = govSum >= 300000 ? 7 : (govSum >= 200000 ? 5 : (govSum >= 150000 ? 3 : 0));
+          govRate = base > 0 ? Number((base - disc).toFixed(2)) : 0;
+        }
+      }
+    }
+    const govAnnual = govRate > 0 ? Math.round((govSum / 1000) * govRate) : 0;
+    setWarn("warn-gov", govWarn);
+    document.getElementById("card-cat-gov").classList.toggle("selected", govPlan !== "none" && govAnnual > 0);
+
+    // --- ส่วนควบ 14 แบบ (ปีแรก) ---
+    let firstYearRidersTotal = 0, selectedCount = 0;
+    RIDERS_14.forEach(r => {
+      const chk = document.getElementById("chk-" + r.id);
+      const sel = document.getElementById("sel-" + r.id);
+      const sumEl = document.getElementById("sum-" + r.id);
+      const card = document.getElementById("rider-card-" + r.id);
+      const premTag = document.getElementById("prem-" + r.id);
+      const p1 = r.calc(age, gender, Number(sel.value || 0), sumEl ? Number(sumEl.value || 0) : 0);
+      premTag.textContent = p1.toLocaleString("th-TH") + " บ.";
+      if (chk.checked) {
+        card.classList.add("active");
+        firstYearRidersTotal += p1;
+        selectedCount++;
+      } else {
+        card.classList.remove("active");
+      }
+    });
+    document.getElementById("selectedRiderCount").textContent = selectedCount;
+    document.getElementById("totalRiderFirstYear").textContent = firstYearRidersTotal.toLocaleString("th-TH");
+    updateRiderCardsVisibility();
+
+    // --- รันตาราง Master Schedule ตั้งแต่อายุปัจจุบันถึงอายุ 99 ปี ---
+    const maxLoopAge = 99;
+    const totalYears = Math.max(1, maxLoopAge - age + 1);
+
+    const cfPolicy = [];
+    const cfWithTax = [];
+
+    let accSavPrem = 0, accSavBen = 0, savDeathYr1 = 0;
+    let accPenPrem = 0, accPenBen = 0, penDeathYr1 = 0;
+    let accLegPrem = 0, accLegBen = 0, legDeathYr1 = 0;
+    let accHlthPrem = 0, accHlthBen = 0, hlthDeathYr1 = 0;
+    let accGovPrem = 0, accGovBen = 0, govDeathYr1 = 0;
+
+    let hr60AccPremium = 0, hr60InterimReturn = 0;
+    let totalTaxSaved = 0;
+    let deathYr1Total = 0;
+
+    const tbody = document.getElementById("scheduleBody");
+    tbody.innerHTML = "";
+
+    for (let y = 1; y <= totalYears; y++) {
+      const currentAge = age + y - 1;
+
+      // 1. ออมเงิน
+      let pSav = 0, bSav = 0, dSav = 0;
+      if (savAnnual > 0) {
+        if (savPlan === "ss2516" && y <= 25) {
+          if (y <= 16) pSav = savAnnual;
+          if (y <= 10) bSav = savSum * 0.01;
+          else if (y <= 20) bSav = savSum * 0.015;
+          else if (y <= 24) bSav = savSum * 0.02;
+          else if (y === 25) bSav = savSum * 1.50;
+          dSav = savSum * (y <= 10 ? 1.0 : 1.5);
+        } else if (savPlan === "aom888" && currentAge <= 88) {
+          if (y <= 8) pSav = savAnnual;
+          bSav = currentAge < 88 ? savSum * 0.08 : savSum * 8.88;
+          dSav = Math.max(savSum * Math.min(8, y), (accSavPrem + pSav) * 1.01);
+        } else if (savPlan === "aom999" && currentAge <= 99) {
+          if (y <= 9) pSav = savAnnual;
+          bSav = currentAge < 99 ? savSum * 0.09 : savSum * 9.99;
+          dSav = Math.max(savSum * Math.min(9, y), (accSavPrem + pSav) * 1.01);
+        }
+      }
+      if (y === 1) savDeathYr1 = dSav;
+      accSavPrem += pSav; accSavBen += bSav;
+
+      // 2. เกษียณ
+      let pPen = 0, bPen = 0, dPen = 0;
+      if (penAnnual > 0) {
+        if (penPlan === "happy60" && currentAge <= 90) {
+          if (currentAge <= 59) pPen = penAnnual;
+          const preAges = [24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57];
+          if (preAges.includes(currentAge)) bPen = penSum * 0.01;
+          else if (currentAge === 60) bPen = penSum * 0.40;
+          else if (currentAge >= 61 && currentAge <= 65) bPen = penSum * 0.15;
+          else if (currentAge >= 66 && currentAge <= 70) bPen = penSum * 0.20;
+          else if (currentAge >= 71 && currentAge <= 75) bPen = penSum * 0.25;
+          else if (currentAge >= 76 && currentAge <= 80) bPen = penSum * 0.30;
+          else if (currentAge >= 81 && currentAge <= 85) bPen = penSum * 0.35;
+          else if (currentAge >= 86 && currentAge <= 89) bPen = penSum * 0.40;
+          else if (currentAge === 90) bPen = penSum * 1.00;
+
+          let pctD = currentAge < 35 ? 1.0 : (currentAge < 40 ? 1.5 : (currentAge < 45 ? 2.0 : (currentAge < 50 ? 2.5 : (currentAge < 55 ? 3.0 : 4.0))));
+          dPen = Math.max(penSum * pctD, (accPenPrem + pPen) * 1.01);
+
+          hr60AccPremium += pPen;
+          hr60InterimReturn += bPen;
+        } else if (penPlan === "8560g15" && currentAge <= 85) {
+          if (currentAge < 60) pPen = penAnnual;
+          if (currentAge >= 60) bPen = penSum * 0.12;
+          if (currentAge < 60) {
+            let pct = currentAge >= 45 ? Math.min(2.5, 1.0 + (currentAge - 44) * 0.10) : 1.0;
+            dPen = penSum * pct;
+          } else {
+            const recY = currentAge - 60 + 1;
+            dPen = (recY < 15 && PV_ANNUITY_8560[recY]) ? (penSum / 1000) * PV_ANNUITY_8560[recY] : 0;
+          }
+        } else if ((penPlan.startsWith("flexi90") || penPlan.startsWith("pro901_") || penPlan.startsWith("next901_")) && currentAge <= 90) {
+          let retAge = penPlan.endsWith("55") ? 55 : (penPlan.endsWith("60") ? 60 : (penPlan.endsWith("65") ? 65 : 70));
+          if (penPlan.startsWith("flexi905_")) { if (y <= 5) pPen = penAnnual; }
+          else if (penPlan.startsWith("pro901_") || penPlan.startsWith("next901_")) { if (y === 1) pPen = penAnnual; }
+          else { if (currentAge < retAge) pPen = penAnnual; }
+
+          if (currentAge >= retAge) {
+            let pct = currentAge <= 70 ? 0.12 : (currentAge <= 75 ? 0.15 : (currentAge <= 80 ? 0.18 : (currentAge <= 85 ? 0.21 : 0.24)));
+            bPen = penSum * pct;
+            if (penPlan.startsWith("pro901_") && currentAge === retAge) bPen += penSum * 0.30;
+          }
+          dPen = currentAge < retAge ? (accPenPrem + pPen) * 1.05 : Math.max(0, (accPenPrem + pPen) - (accPenBen + bPen));
+        }
+      }
+      if (y === 1) penDeathYr1 = dPen;
+      accPenPrem += pPen; accPenBen += bPen;
+
+      // 3. มรดก (Legacy)
+      let pLeg = 0, bLeg = 0, dLeg = 0;
+      if (legAnnual > 0 && currentAge <= 99) {
+        const payLeg = legPlan.startsWith("leg995") ? 5 : (legPlan.startsWith("leg9910") ? 10 : 99);
+        if (y <= payLeg) pLeg = legAnnual;
+        if (currentAge === 99) bLeg = legSum;
+        dLeg = Math.max(legSum, (accLegPrem + pLeg) * 1.01);
+      }
+      if (y === 1) legDeathYr1 = dLeg;
+      accLegPrem += pLeg; accLegBen += bLeg;
+
+      // 4. สุขภาพ (สัญญาหลัก)
+      let pHlth = 0, bHlth = 0, dHlth = 0;
+      if (hlthAnnual > 0 && currentAge <= 99) {
+        const payHlth = hlthPlan === "smart9920" ? 20 : 99;
+        if (y <= payHlth) pHlth = hlthAnnual;
+        if (currentAge === 99) bHlth = hlthSum;
+        dHlth = Math.max(hlthSum, (accHlthPrem + pHlth) * 1.01);
+      }
+      if (y === 1) hlthDeathYr1 = dHlth;
+      accHlthPrem += pHlth; accHlthBen += bHlth;
+
+      // 5. ข้าราชการ (เปี่ยมสุข)
+      let pGov = 0, bGov = 0, dGov = 0;
+      if (govAnnual > 0) {
+        const termGov = govPlan === "ps2015" ? 20 : 25;
+        if (y <= termGov) {
+          if (y <= 15) pGov = govAnnual;
+          if (govPlan === "ps2015") {
+            if (y < 20 && y % 2 === 1 && y >= 3) bGov = govSum * 0.03; // สิ้นปีกรมธรรม์ที่ 2,4,6...18
+            else if (y === 20) bGov = govSum * 1.23;
+            dGov = govSum * (y <= 10 ? 1.0 : 1.5);
+          } else {
+            if (y < 25 && y % 2 === 0 && y >= 16) bGov = govSum * 0.05; // สิ้นปีที่ 15,17,19,21,23
+            else if (y === 25) bGov = govSum * 1.25;
+            dGov = govSum * (y <= 10 ? 1.0 : 1.5);
+          }
+        }
+      }
+      if (y === 1) govDeathYr1 = dGov;
+      accGovPrem += pGov; accGovBen += bGov;
+
+      // 6. ส่วนควบ 14 แบบ
+      let yearRidersPrem = 0;
+      RIDERS_14.forEach(r => {
+        const chk = document.getElementById("chk-" + r.id);
+        const sel = document.getElementById("sel-" + r.id);
+        const sumEl = document.getElementById("sum-" + r.id);
+        if (chk && chk.checked) {
+          yearRidersPrem += r.calc(currentAge, gender, Number(sel.value || 0), sumEl ? Number(sumEl.value || 0) : 0);
+        }
+      });
+
+      const mainYearPrem = pSav + pPen + pLeg + pHlth + pGov;
+      const totalYearPrem = mainYearPrem + yearRidersPrem;
+      const totalYearBen = bSav + bPen + bLeg + bHlth + bGov;
+      const totalYearDeath = dSav + dPen + dLeg + dHlth + dGov;
+      if (y === 1) deathYr1Total = totalYearDeath;
+
+      // สิทธิลดหย่อนภาษีตามกฎหมาย: 100,000 แรก (ออม/มรดก/ตลอดชีพ/ข้าราชการ) + 200,000 หลัง (บำนาญ)
+      const genDeduct = Math.min(pSav + pLeg + pHlth + pGov, 100000);
+      const penDeduct = Math.min(pPen, 200000);
+      const taxSaved = (genDeduct + penDeduct) * taxRate;
+      totalTaxSaved += taxSaved;
+
+      const netPolicy = totalYearBen - mainYearPrem;
+      const netWithTax = totalYearBen + taxSaved - mainYearPrem;
+
+      cfPolicy.push(netPolicy);
+      cfWithTax.push(netWithTax);
+
+      // แสดงแถวในตารางเฉพาะช่วงที่มีความเคลื่อนไหวหรือถึงอายุ 99 ปี
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${y}</td>
+        <td>${currentAge}</td>
+        <td>${Math.round(pSav).toLocaleString("th-TH")}</td>
+        <td>${Math.round(pPen).toLocaleString("th-TH")}</td>
+        <td>${Math.round(pLeg).toLocaleString("th-TH")}</td>
+        <td>${Math.round(pHlth).toLocaleString("th-TH")}</td>
+        <td>${Math.round(pGov).toLocaleString("th-TH")}</td>
+        <td>${Math.round(yearRidersPrem).toLocaleString("th-TH")}</td>
+        <td><strong>${Math.round(totalYearPrem).toLocaleString("th-TH")}</strong></td>
+        <td class="text-green">${taxSaved > 0 ? "+" + Math.round(taxSaved).toLocaleString("th-TH") : "0"}</td>
+        <td class="text-blue">${totalYearBen > 0 ? Math.round(totalYearBen).toLocaleString("th-TH") : "0"}</td>
+        <td class="text-gold">${Math.round(totalYearDeath).toLocaleString("th-TH")}</td>
+        <td class="${netPolicy >= 0 ? "text-green" : "text-red"}">${Math.round(netPolicy).toLocaleString("th-TH")}</td>
+        <td class="${netWithTax >= 0 ? "text-green" : "text-red"}">${Math.round(netWithTax).toLocaleString("th-TH")}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    // อัปเดตการ์ดย่อยรายหมวด
+    document.getElementById("meta-sav").innerHTML = `เบี้ย/ปี: <strong>${savAnnual.toLocaleString("th-TH")}</strong> บ. | เรท: ${savRate || "-"}<br>คุ้มครองปี 1: ${Math.round(savDeathYr1).toLocaleString("th-TH")} | คืนรวม: ${Math.round(accSavBen).toLocaleString("th-TH")}`;
+    document.getElementById("meta-pen").innerHTML = `เบี้ย/ปี: <strong>${penAnnual.toLocaleString("th-TH")}</strong> บ. | เรท: ${penRate || "-"}<br>คุ้มครองปี 1: ${Math.round(penDeathYr1).toLocaleString("th-TH")} | บำนาญรวม: ${Math.round(accPenBen).toLocaleString("th-TH")}`;
+    document.getElementById("meta-leg").innerHTML = `เบี้ย/ปี: <strong>${legAnnual.toLocaleString("th-TH")}</strong> บ. | เรท: ${legRate || "-"}<br>ทุนมรดก: ${Math.round(legDeathYr1).toLocaleString("th-TH")} | ครบอายุ 99: ${Math.round(accLegBen).toLocaleString("th-TH")}`;
+    document.getElementById("meta-hlth").innerHTML = `เบี้ย/ปี: <strong>${hlthAnnual.toLocaleString("th-TH")}</strong> บ. | เรท: ${hlthRate || "-"}<br>คุ้มครองตลอดชีพ: ${Math.round(hlthDeathYr1).toLocaleString("th-TH")} | ครบ 99: ${Math.round(accHlthBen).toLocaleString("th-TH")}`;
+    document.getElementById("meta-gov").innerHTML = `เบี้ย/ปี: <strong>${govAnnual.toLocaleString("th-TH")}</strong> บ. | เรท: ${govRate || "-"}<br>คุ้มครองปี 1: ${Math.round(govDeathYr1).toLocaleString("th-TH")} | คืนรวม: ${Math.round(accGovBen).toLocaleString("th-TH")}`;
+
+    // อัปเดตสรุปรวมด้านล่าง
+    const mainYr1Total = savAnnual + penAnnual + legAnnual + hlthAnnual + govAnnual;
+    const accMainAll = accSavPrem + accPenPrem + accLegPrem + accHlthPrem + accGovPrem;
+    const accBenAll = accSavBen + accPenBen + accLegBen + accHlthBen + accGovBen;
+
+    document.getElementById("sum-main-prem").textContent = mainYr1Total.toLocaleString("th-TH");
+    document.getElementById("sum-rider-prem").textContent = firstYearRidersTotal.toLocaleString("th-TH");
+    document.getElementById("sum-all-first-year").textContent = (mainYr1Total + firstYearRidersTotal).toLocaleString("th-TH") + " บาท";
+    document.getElementById("sum-death-yr1").textContent = Math.round(deathYr1Total).toLocaleString("th-TH") + " บาท";
+    document.getElementById("sum-acc-main").textContent = Math.round(accMainAll).toLocaleString("th-TH");
+    document.getElementById("sum-acc-benefit").textContent = Math.round(accBenAll).toLocaleString("th-TH");
+    document.getElementById("sum-tax-saved").textContent = Math.round(totalTaxSaved).toLocaleString("th-TH");
+
+    document.getElementById("irr-policy-value").textContent = calculateIRR(cfPolicy);
+    document.getElementById("irr-with-tax-value").textContent = calculateIRR(cfWithTax);
+
+    // แสดง/ซ่อนกล่องเฉพาะ Happy Retire 60 เท่านั้น
+    const hr60Box = document.getElementById("happy-retire-60-box");
+    if (penPlan === "happy60" && penAnnual > 0) {
+      hr60Box.style.display = "block";
+      document.getElementById("hr60-acc-premium").textContent = Math.round(hr60AccPremium).toLocaleString("th-TH") + " บาท";
+      document.getElementById("hr60-interim-return").textContent = Math.round(hr60InterimReturn).toLocaleString("th-TH") + " บาท";
+      const netGain = hr60InterimReturn - hr60AccPremium;
+      document.getElementById("hr60-net-gain").textContent = (netGain >= 0 ? "+" : "") + Math.round(netGain).toLocaleString("th-TH") + " บาท";
+    } else {
+      hr60Box.style.display = "none";
+    }
+  }
+
+  function setWarn(id, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.style.display = "block"; }
+    else { el.style.display = "none"; }
+  }
+
+  function printUrgentNeeds() {
+    const urgentSection = document.getElementById("urgent-needs-section");
+    const printContainer = document.getElementById("urgent-print-container");
+    if (!urgentSection || !printContainer) return;
+
+    printContainer.innerHTML = urgentSection.outerHTML;
+    document.body.classList.add("print-urgent-only");
+    window.print();
+
+    setTimeout(() => {
+      document.body.classList.remove("print-urgent-only");
+      printContainer.innerHTML = "";
+    }, 300);
+  }
+
+  function resetDefaults() {
+    document.getElementById("clientName").value = "คุณตัวอย่าง วางแผนการเงิน";
+    document.getElementById("clientGender").value = "male";
+    document.getElementById("clientAge").value = 35;
+    document.getElementById("taxRate").value = "0.20";
+    document.getElementById("savPlan").value = "none"; document.getElementById("savSum").value = 0;
+    document.getElementById("penPlan").value = "happy60"; document.getElementById("penSum").value = 200000;
+    document.getElementById("legPlan").value = "none"; document.getElementById("legSum").value = 0;
+    document.getElementById("hlthPlan").value = "none"; document.getElementById("hlthSum").value = 0;
+    document.getElementById("govPlan").value = "none"; document.getElementById("govSum").value = 0;
+    RIDERS_14.forEach(r => {
+      const chk = document.getElementById("chk-" + r.id);
+      if (chk) chk.checked = false;
+    });
+    recalculateAll();
+  }
+
+  initRidersUI();
+  recalculateAll();
+</script>
+</body>
+</html>
