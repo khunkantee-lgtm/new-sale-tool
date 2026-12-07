@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Money Architecture V8.1 — Financial & Health Planner by MR.money architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --blue-dark: #0F5C78;
+    --blue-med: #2E97C2;
+    --blue-soft: #E1F5FE;
+    --pink-dark: #AD1457;
+    --pink-med: #D81B60;
+    --pink-soft: #FCE4EC;
+    --navy: #102A43;
+    --slate: #263238;
+    --muted: #607D8B;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --border: #DCE4EC;
+    --green: #1B5E20;
+    --green-soft: #E8F5E9;
+    --amber: #E65100;
+    --amber-soft: #FFF8E1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--slate);
+    line-height: 1.45;
+  }
+  #authOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(16,42,67,0.96), rgba(15,92,120,0.96));
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #authOverlay.show { display: flex; }
+  .auth-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px 24px;
+    max-width: 390px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .auth-card h2 { margin: 0 0 4px; color: var(--navy); font-size: 22px; font-weight: 800; }
+  .auth-card .auth-sub { font-size: 13px; color: var(--pink-dark); font-weight: 700; margin-bottom: 16px; }
+  .auth-err { color: #C62828; font-size: 13px; font-weight: 700; margin-top: 10px; min-height: 18px; }
+  #jsonModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16,42,67,0.75);
+    z-index: 9998;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #jsonModal.show { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px;
+    max-width: 620px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue-dark) 60%, var(--pink-dark) 100%);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(16,42,67,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+  .brand .sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+  .brand .badge-dev {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .agent-tag {
+    display: none;
+    background: rgba(255,255,255,0.22);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 4px;
+    width: fit-content;
+  }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .btn-light { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+  .btn-light:hover { background: rgba(255,255,255,0.28); }
+  .btn-pink { background: var(--pink-med); color: #fff; }
+  .btn-pink:hover { background: var(--pink-dark); }
+  .btn-blue { background: var(--blue-dark); color: #fff; }
+  .btn-blue:hover { background: var(--navy); }
+  .btn-green { background: #2E7D32; color: #fff; }
+  .btn-green:hover { background: #1B5E20; }
+  .nav-tabs {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 16px;
+    gap: 4px;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    padding: 13px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .nav-tab.active {
+    color: var(--pink-med);
+    border-bottom-color: var(--pink-med);
+  }
+  .container { max-width: 1260px; margin: 18px auto 40px; padding: 0 14px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(16,42,67,0.04);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+  }
+  .pill-pink { background: var(--pink-soft); color: var(--pink-dark); }
+  .pill-green { background: var(--green-soft); color: var(--green); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber); }
+  .grid-profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .grid-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
+  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid #CFD8DC;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    background: #F8FBFF;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue-med); background: #fff; }
+  .age-box {
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    padding: 6px;
+    border-radius: 9px;
+    border: 1.5px solid #B3E5FC;
+  }
+  .plan-box {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: #FAFCFE;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .plan-box.has-plan {
+    border-color: var(--blue-med);
+    background: #fff;
+    box-shadow: 0 3px 10px rgba(46,151,194,0.12);
+  }
+  .plan-box-hdr {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--blue-dark);
+    padding: 6px 10px;
+    border-radius: 7px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .plan-box .prem-out {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--pink-soft);
+    color: var(--pink-dark);
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .plan-box .mini-stat {
+    margin-top: 5px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mini-stat.life { background: var(--blue-soft); color: var(--blue-dark); }
+  .mini-stat.ben { background: var(--green-soft); color: var(--green); }
+  .plan-box .rate-note { font-size: 11px; color: var(--muted); margin-top: 4px; text-align: right; }
+  .rider-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .rcat-btn {
+    border: 1.5px solid #F48FB1;
+    background: #fff;
+    color: var(--pink-dark);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rcat-btn.active { background: var(--pink-med); color: #fff; border-color: var(--pink-med); }
+  .rider-row {
+    display: grid;
+    grid-template-columns: 44px 1.5fr 1.4fr 120px;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .rider-row.selected { border-color: var(--pink-med); background: #FFF8FA; }
+  .rider-row.disabled { opacity: 0.55; background: #F5F7F9; }
+  .toggle-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--pink-med);
+    background: #fff;
+    color: var(--pink-med);
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rider-row.selected .toggle-btn { background: var(--pink-med); color: #fff; }
+  .rider-name { font-weight: 700; font-size: 14px; color: var(--navy); }
+  .rider-sub { font-size: 11px; color: var(--muted); }
+  .rider-prem { text-align: right; font-weight: 800; font-size: 15px; color: var(--pink-dark); }
+  .kpi {
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .kpi.highlight { background: linear-gradient(135deg, var(--pink-med), var(--pink-dark)); color: #fff; border: none; }
+  .kpi.green { background: var(--green-soft); color: var(--green); border-color: #C8E6C9; }
+  .kpi.blue { background: var(--blue-soft); color: var(--blue-dark); border-color: #B3E5FC; }
+  .kpi.navy { background: var(--navy); color: #fff; border: none; }
+  .kpi.amber { background: var(--amber-soft); color: var(--amber); border-color: #FFE0B2; }
+  .kpi .k-lbl { font-size: 12px; font-weight: 700; opacity: 0.9; }
+  .kpi .k-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .kpi .k-sub { font-size: 11px; opacity: 0.88; margin-top: 2px; }
+  .tbl-wrap { overflow-x: auto; max-height: 62vh; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid #ECEFF1; text-align: right; white-space: nowrap; }
+  th { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 2; text-align: center; font-weight: 700; }
+  th.th-pink { background: var(--pink-dark); }
+  th.th-green { background: #2E7D32; }
+  th.th-blue { background: var(--blue-dark); }
+  td.c { text-align: center; }
+  tr:nth-child(even) td { background: #FAFCFE; }
+  td.col-tot { background: var(--pink-soft) !important; color: var(--pink-dark); font-weight: 800; }
+  td.col-ben { background: var(--green-soft) !important; color: var(--green); font-weight: 800; }
+  td.col-life { background: var(--blue-soft) !important; color: var(--blue-dark); font-weight: 800; }
+  .bar-item { margin-bottom: 8px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .bar-track { height: 10px; background: #ECEFF1; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink-med), var(--blue-med)); border-radius: 999px; }
+  .adv-box {
+    background: #F8FBFF;
+    border: 1.5px solid #B3E5FC;
+    border-left: 5px solid var(--blue-dark);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .qr-card-preview {
+    max-width: 350px;
+    margin: 16px auto;
+    padding: 22px;
+    border-radius: 18px;
+    border: 2px solid var(--blue-dark);
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(16,42,67,0.1);
+  }
+  #qrcode { display: flex; justify-content: center; margin: 14px 0; }
+  .info-box {
+    background: #F8FBFF;
+    border-left: 4px solid var(--blue-med);
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .footer {
+    text-align: center;
+    padding: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: #fff;
+    margin-top: 24px;
+  }
+  .footer strong { color: var(--navy); }
+  @media (max-width: 700px) {
+    .rider-row { grid-template-columns: 38px 1fr; }
+    .rider-prem { text-align: left; }
+  }
+  @media print {
+    #authOverlay, #jsonModal, .topbar .top-actions, .nav-tabs, .rider-cats, .no-print, #advisoryEditorWrap { display: none !important; }
+    .topbar { position: static; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tab-panel { display: none !important; }
+    #tab-planner, #tab-advisory, #tab-schedule { display: block !important; page-break-after: always; }
+    .tbl-wrap { max-height: none; overflow: visible; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="authOverlay">
+  <div class="auth-card">
+    <h2>MONEY ARCHITECTURE V8.1</h2>
+    <div class="auth-sub">ระบบยืนยันสิทธิ์ตัวแทน • MR.money architecture</div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">
+      กรุณากรอก <strong>รหัสตัวแทน</strong> เพื่อเข้าใช้งานเครื่องมือวางแผนการเงิน
+    </p>
+    <input type="text" id="authCodeInput" placeholder="เช่น 099213" style="text-align:center;font-size:18px;letter-spacing:1px;" onkeydown="if(event.key==='Enter') verifyAgentCode()">
+    <button class="btn btn-pink" id="authSubmitBtn" style="width:100%;margin-top:12px;padding:11px;font-size:15px;" onclick="verifyAgentCode()">🔓 เข้าสู่ระบบ</button>
+    <div class="auth-err" id="authError"></div>
+  </div>
+</div>
+
+<div id="jsonModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:16px;color:var(--navy);">📥 นำเข้าข้อมูลลูกค้า (V8.1 Data Bridge JSON)</strong>
+      <button class="btn btn-light" style="color:var(--navy);border-color:#CFD8DC;" onclick="closeJsonModal()">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
+      วางโค้ด JSON ที่ได้จากการวิเคราะห์เคส One-Stop แล้วกดนำเข้า ระบบจะกรอกข้อมูลลูกค้า แผนประกัน ส่วนควบ 14 แบบ และบทวิเคราะห์ให้อัตโนมัติ
+    </p>
+    <textarea id="jsonInputArea" rows="8" placeholder='{"client": {"name": "...", "gender": "หญิง", "age": 49, "tax_bracket": 15}, ...}'></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button class="btn btn-light" style="color:var(--navy);border-color:#CFD8DC;" onclick="closeJsonModal()">ยกเลิก</button>
+      <button class="btn btn-green" onclick="importBridgeJson()">✅ นำเข้าข้อมูลเข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>MONEY ARCHITECTURE <span class="badge-dev">V8.1 Data Bridge • MR.money architecture</span></h1>
+    <div class="sub">วางแผนครบ 5 หมวด (ออม 25/16 • เกษียณ 16 แบบ • มรดก • สุขภาพ+ส่วนควบ 14 แบบ รวม D Care • ข้าราชการ)</div>
+    <div class="agent-tag" id="loggedAgentBadge"></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-green" onclick="openJsonModal()">📥 นำเข้าข้อมูล (JSON)</button>
+    <button class="btn btn-light" onclick="resetCase()">🔄 เคสใหม่</button>
+    <button class="btn btn-pink" id="btnSavePdf" onclick="exportToPDF()">📄 บันทึก PDF</button>
+    <button class="btn btn-light" onclick="smartPrint()">🖨️ พิมพ์ (รวมข้อแนะนำ)</button>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('planner', this)">1. วางแผนการเงิน & ส่วนควบ (14 แบบ)</button>
+  <button class="nav-tab" onclick="switchTab('schedule', this)">2. ตารางรันเบี้ย / เงินคืน / คุ้มครองชีวิต & IRR</button>
+  <button class="nav-tab" onclick="switchTab('advisory', this)">3. บทวิเคราะห์ & ข้อแนะนำแผนสากล (พิมพ์ได้)</button>
+  <button class="nav-tab" onclick="switchTab('claims', this)">4. วิเคราะห์เคลม & ค่ารักษา</button>
+  <button class="nav-tab" onclick="switchTab('qr', this)">5. QR Code & ระบบตัดสิทธิ์ตัวแทน</button>
+</div>
+
+<div class="container">
+  <div id="optionBar" class="card" style="display:none;background:var(--amber-soft);border-color:#FFE0B2;padding:10px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <strong style="color:var(--amber);font-size:13.5px;">🎯 โหมดเปรียบเทียบทางเลือกจาก Data Bridge:</strong>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-blue" id="btnOptA" onclick="applyBridgeOption('A')">เลือก Option A</button>
+        <button class="btn btn-pink" id="btnOptB" onclick="applyBridgeOption('B')">เลือก Option B</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="tab-planner" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">1. ข้อมูลผู้เอาประกันภัย (Customer Profile) <span class="pill">คำนวณเบี้ย เงินคืน คุ้มครองชีวิต และ IRR อัตโนมัติ</span></div>
+      <div class="grid-profile">
+        <div>
+          <label>ชื่อลูกค้า</label>
+          <input type="text" id="custName" value="คุณลูกค้า ตัวอย่าง" oninput="recalcAll()">
+        </div>
+        <div>
+          <label>เพศ</label>
+          <select id="custGender" onchange="recalcAll()">
+            <option value="ชาย">ชาย</option>
+            <option value="หญิง" selected>หญิง</option>
+          </select>
+        </div>
+        <div>
+          <label>ปีเกิด (พ.ศ.)</label>
+          <input type="number" id="custBirthYear" value="2520" min="2489" max="2569" oninput="syncAgeFromYear()">
+        </div>
+        <div>
+          <label>อายุปัจจุบัน (ปี)</label>
+          <input type="number" id="custAgeInput" value="49" min="0" max="98" style="background:var(--blue-soft);color:var(--blue-dark);font-size:18px;font-weight:800;text-align:center;" oninput="syncYearFromAge()">
+        </div>
+        <div>
+          <label>ฐานภาษี (%)</label>
+          <select id="custTax" onchange="recalcAll()">
+            <option value="0">0% (ยกเว้น)</option>
+            <option value="5">5%</option>
+            <option value="10">10%</option>
+            <option value="15" selected>15%</option>
+            <option value="20">20%</option>
+            <option value="25">25%</option>
+            <option value="30">30%</option>
+            <option value="35">35%</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. ต้องการวางแผนเรื่อง (5 หมวดหลัก) <span class="pill">เช็กเกณฑ์ทุนขั้นต่ำอัตโนมัติ • โชว์ครบ เบี้ย / คุ้มครอง / เงินคืนรวม</span></div>
+      <div class="grid-plans">
+        <div class="plan-box" id="box-sav">
+          <div class="plan-box-hdr">ออมเงิน (Savings)</div>
+          <label>เลือกแบบประกัน</label>
+          <select id="planSav" onchange="onPlanChange('sav')">
+            <option value="ไม่เลือก">ไม่เลือก</option>
+            <option value="ซุปเปอร์ เซฟเวอร์ 25/16">ซุปเปอร์ เซฟเวอร์ 25/16 (V8)</option>
+            <option value="ออม 888">ออม 888 (จ่าย 8 ปี ถึงอายุ 88)</option>
+            <option value="ออม 999">ออม 999 (จ่าย 9 ปี ถึงอายุ 99)</option>
+          </select>
+          <label style="margin-top:8px;">ทุนประกันภัย (บาท)</label>
+          <input type="number" id="saSav" value="0" step="50000" min="0" oninput="recalcAll()">
+          <div id="warnSav" style="font-size:11px;color:#C62828;font-weight:700;margin-top:3px;min-height:15px;"></div>
+          <div class="prem-out"><span>เบี้ย/ปี</span><span id="premSav">0.00</span></div>
+          <div class="mini-stat life"><span>คุ้มครองชีวิต (ปี 1)</span><span id="lifeSav">0</span></div>
+          <div class="mini-stat ben"><span>เงินคืนรวมตลอดสัญญา</span><span id="benSav">0</span></div>
+          <div class="rate-note" id="rateSav">อัตราเบี้ย: -</div>
+        </div>
+
+        <div class="plan-box" id="box-ret">
+          <div class="plan-box-hdr">เกษียณอายุ (16 แบบ)</div>
+          <label>เลือกแบบประกัน</label>
+          <select id="planRet" onchange="onPlanChange('ret')">
+            <option value="ไม่เลือก">ไม่เลือก</option>
+            <option value="8560 G15">8560 G15 (บำนาญ 60-85)</option>
+            <option value="Happy 60" selected>Happy Retire 60</option>
+            <option value="Flexi 9055">Flexi Retire 90/55</option>
+            <option value="Flexi 9060">Flexi Retire 90/60</option>
+            <option value="Flexi 9065">Flexi Retire 90/65</option>
+            <option value="Flexi 90/5-55">Flexi 90/5 ดี 55</option>
+            <option value="Flexi 90/5-60">Flexi 90/5 ดี 60</option>
+            <option value="Flexi 90/5-65">Flexi 90/5 ดี 65</option>
+            <option value="Pro 90/1-55">Flexi Pro 90/1 ดี 55 (จ่ายครั้งเดียว)</option>
+            <option value="Pro 90/1-60">Flexi Pro 90/1 ดี 60 (จ่ายครั้งเดียว)</option>
+            <option value="Pro 90/1-65">Flexi Pro 90/1 ดี 65 (จ่ายครั้งเดียว)</option>
+            <option value="Pro 90/1-70">Flexi Pro 90/1 ดี 70 (จ่ายครั้งเดียว)</option>
+            <option value="Next 90/1-55">Flexi Next 90/1 ดี 55 (จ่ายครั้งเดียว)</option>
+            <option value="Next 90/1-60">Flexi Next 90/1 ดี 60 (จ่ายครั้งเดียว)</option>
+            <option value="Next 90/1-65">Flexi Next 90/1 ดี 65 (จ่ายครั้งเดียว)</option>
+            <option value="Next 90/1-70">Flexi Next 90/1 ดี 70 (จ่ายครั้งเดียว)</option>
+          </select>
+          <label style="margin-top:8px;">ทุนประกันภัย (บาท)</label>
+          <input type="number" id="saRet" value="1000000" step="50000" min="0" oninput="recalcAll()">
+          <div id="warnRet" style="font-size:11px;color:#C62828;font-weight:700;margin-top:3px;min-height:15px;"></div>
+          <div class="prem-out"><span>เบี้ย/ปี</span><span id="premRet">0.00</span></div>
+          <div class="mini-stat life"><span>คุ้มครองชีวิต (ปี 1)</span><span id="lifeRet">0</span></div>
+          <div class="mini-stat ben"><span>เงินคืน/บำนาญรวมตลอดสัญญา</span><span id="benRet">0</span></div>
+          <div class="rate-note" id="rateRet">อัตราเบี้ย: -</div>
+        </div>
+
+        <div class="plan-box" id="box-leg">
+          <div class="plan-box-hdr">วางแผนมรดก (Legacy)</div>
+          <label>เลือกแบบประกัน</label>
+          <select id="planLeg" onchange="onPlanChange('leg')">
+            <option value="ไม่เลือก">ไม่เลือก</option>
+            <option value="Legacy 99/5">Legacy 99/5 (Standard)</option>
+            <option value="Legacy 99/5 (Preferred)">Legacy 99/5 (Preferred)</option>
+            <option value="Legacy 99/10">Legacy 99/10 (Standard)</option>
+            <option value="Legacy 99/10 (Preferred)">Legacy 99/10 (Preferred)</option>
+            <option value="Legacy 99/99">Legacy 99/99</option>
+          </select>
+          <label style="margin-top:8px;">ทุนประกันภัย (บาท)</label>
+          <input type="number" id="saLeg" value="0" step="1000000" min="0" oninput="recalcAll()">
+          <div id="warnLeg" style="font-size:11px;color:#C62828;font-weight:700;margin-top:3px;min-height:15px;"></div>
+          <div class="prem-out"><span>เบี้ย/ปี</span><span id="premLeg">0.00</span></div>
+          <div class="mini-stat life"><span>ทุนมรดกคุ้มครองชีวิต</span><span id="lifeLeg">0</span></div>
+          <div class="mini-stat ben"><span>ครบกำหนดอายุ 99</span><span id="benLeg">0</span></div>
+          <div class="rate-note" id="rateLeg">อัตราเบี้ย: -</div>
+        </div>
+
+        <div class="plan-box" id="box-hlth">
+          <div class="plan-box-hdr" style="background:var(--pink-dark);">วางแผนสุขภาพ (สัญญาหลัก)</div>
+          <label>เลือกแบบประกันหลัก</label>
+          <select id="planHlth" onchange="onPlanChange('hlth')">
+            <option value="ไม่เลือก" selected>ไม่เลือก</option>
+            <option value="สมาร์ทโพรเทคชั่น 99/20">สมาร์ทโพรเทคชั่น 99/20</option>
+            <option value="ตลอดชีพ 99/99">ตลอดชีพ 99/99</option>
+          </select>
+          <label style="margin-top:8px;">ทุนประกันภัย (บาท)</label>
+          <input type="number" id="saHlth" value="0" step="100000" min="0" oninput="recalcAll()">
+          <div id="warnHlth" style="font-size:11px;color:#C62828;font-weight:700;margin-top:3px;min-height:15px;"></div>
+          <div class="prem-out"><span>เบี้ย/ปี</span><span id="premHlth">0.00</span></div>
+          <div class="mini-stat life"><span>คุ้มครองชีวิต (ตลอดชีพ)</span><span id="lifeHlth">0</span></div>
+          <div class="mini-stat ben"><span>ครบกำหนดอายุ 99</span><span id="benHlth">0</span></div>
+          <div class="rate-note" id="rateHlth">อัตราเบี้ย: -</div>
+        </div>
+
+        <div class="plan-box" id="box-gov">
+          <div class="plan-box-hdr">ข้าราชการสุขสันต์ (เปี่ยมสุข)</div>
+          <label>เลือกแบบประกัน</label>
+          <select id="planGov" onchange="onPlanChange('gov')">
+            <option value="ไม่เลือก">ไม่เลือก</option>
+            <option value="เปี่ยมสุข 20/15">เปี่ยมสุข 20/15</option>
+            <option value="เปี่ยมสุข 25/15">เปี่ยมสุข 25/15</option>
+          </select>
+          <label style="margin-top:8px;">ทุนประกันภัย (บาท)</label>
+          <input type="number" id="saGov" value="0" step="50000" min="0" oninput="recalcAll()">
+          <div id="warnGov" style="font-size:11px;color:#C62828;font-weight:700;margin-top:3px;min-height:15px;"></div>
+          <div class="prem-out"><span>เบี้ย/ปี</span><span id="premGov">0.00</span></div>
+          <div class="mini-stat life"><span>คุ้มครองชีวิต (ปี 1)</span><span id="lifeGov">0</span></div>
+          <div class="mini-stat ben"><span>เงินคืนรวมตลอดสัญญา</span><span id="benGov">0</span></div>
+          <div class="rate-note" id="rateGov">อัตราเบี้ย: -</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. สัญญาเพิ่มเติม / ส่วนควบสุขภาพ (ครบ 14 แบบ รวม D Care 12 แผน • สไตล์ MTL)</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--pink-dark);font-size:13px;">
+          <input type="checkbox" id="onlySelectedRiders" onchange="renderRiders()"> แสดงเฉพาะที่เลือก
+        </label>
+      </div>
+      <div class="rider-cats" id="riderCatBar"></div>
+      <div id="riderList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. สรุปงบประมาณ ผลประโยชน์ ความคุ้มครอง และอัตราผลตอบแทน (IRR)</div>
+      <div class="grid-kpi">
+        <div class="kpi">
+          <div class="k-lbl">เบี้ยสัญญาหลักรวมปีแรก</div>
+          <div class="k-val" id="kpiBaseYr1">0</div>
+          <div class="k-sub">บาท / ปี</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">เบี้ยส่วนควบสุขภาพปีแรก</div>
+          <div class="k-val" id="kpiRidYr1">0</div>
+          <div class="k-sub" id="kpiRidCount">0 รายการที่เลือก</div>
+        </div>
+        <div class="kpi highlight">
+          <div class="k-lbl">รวมเบี้ยประกันภัยปีแรกสุทธิ</div>
+          <div class="k-val" id="kpiTotalYr1">0</div>
+          <div class="k-sub" id="kpiMonthly">เฉลี่ย 0 บาท/เดือน</div>
+        </div>
+        <div class="kpi navy">
+          <div class="k-lbl">ความคุ้มครองกรณีเสียชีวิต (ปี 1)</div>
+          <div class="k-val" id="kpiLifeYr1">0</div>
+          <div class="k-sub">รวมทุกหมวดหลัก</div>
+        </div>
+        <div class="kpi blue">
+          <div class="k-lbl">รวมเบี้ยสะสมตลอดสัญญา</div>
+          <div class="k-val" id="kpiTotalLife">0</div>
+          <div class="k-sub" id="kpiBaseTotalSub">เบี้ยหลักรวม: 0 บาท</div>
+        </div>
+        <div class="kpi green">
+          <div class="k-lbl">รวมเงินคืน / บำนาญตลอดสัญญา</div>
+          <div class="k-val" id="kpiBenefitLife">0</div>
+          <div class="k-sub" id="kpiNetCash">ส่วนต่างรับ - จ่าย: 0 บาท</div>
+        </div>
+        <div class="kpi amber">
+          <div class="k-lbl">IRR แบบประกัน / IRR รวมภาษี</div>
+          <div class="k-val" id="kpiIrrBoth">0.00% / 0.00%</div>
+          <div class="k-sub" id="kpiIrrSub">ฐานภาษี 15% (เฉพาะสัญญาหลัก)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="tab-schedule" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Master Schedule View — ตารางรันเบี้ย เงินคืน ความคุ้มครอง และ IRR</span>
+        <span class="pill-pink pill" id="schEndAgePill">รันถึงอายุ 90 ปี</span>
+      </div>
+      <div class="grid-kpi" style="margin-bottom:14px;">
+        <div class="kpi blue">
+          <div class="k-lbl">รวมเบี้ยจ่ายสะสมตลอดสัญญา</div>
+          <div class="k-val" id="schTotPrem">0</div>
+          <div class="k-sub" id="schBasePremSub">เบี้ยสัญญาหลัก: 0 บาท</div>
+        </div>
+        <div class="kpi green">
+          <div class="k-lbl">รวมเงินคืน / บำนาญรับตลอดสัญญา</div>
+          <div class="k-val" id="schTotBen">0</div>
+          <div class="k-sub" id="schNetDiffSub">ส่วนต่าง (รับ - จ่าย): 0 บาท</div>
+        </div>
+        <div class="kpi navy">
+          <div class="k-lbl">ความคุ้มครองชีวิตปีแรก</div>
+          <div class="k-val" id="schLifeYr1">0</div>
+          <div class="k-sub">คุ้มครองสูงสุดตามเงื่อนไขกรมธรรม์</div>
+        </div>
+        <div class="kpi amber">
+          <div class="k-lbl">IRR ของแบบประกัน (ก่อนภาษี)</div>
+          <div class="k-val" id="schIrrPre">0.00%</div>
+          <div class="k-sub">คำนวณจากกระแสเงินสดสัญญาหลัก</div>
+        </div>
+        <div class="kpi highlight">
+          <div class="k-lbl">IRR รวมภาษี (สุทธิหลังประหยัดภาษี)</div>
+          <div class="k-val" id="schIrrTax">0.00%</div>
+          <div class="k-sub" id="schTaxNote">ฐานภาษี 15%</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:12.5px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--navy);">
+          <input type="checkbox" id="chkCapTaxLimit" onchange="recalcAll()"> จำกัดสิทธิ์ลดหย่อนภาษีตามเพดานกฎหมาย (ออม/ชีวิต 100,000 + บำนาญ 200,000 บ./ปี) — <em>ไม่ติ๊ก = คิดฐานภาษีเต็มจำนวนตามตารางเปรียบเทียบ</em>
+        </label>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ปี พ.ศ.</th><th>ปีที่</th><th>อายุ</th>
+              <th>ออมเงิน</th><th>เกษียณ</th><th>มรดก</th><th>สุขภาพ(หลัก)</th><th>ข้าราชการ</th>
+              <th class="th-pink">รวมส่วนควบ</th>
+              <th class="th-pink">รวมเบี้ยทั้งปี</th>
+              <th class="th-green">เงินคืน/บำนาญ</th>
+              <th class="th-blue">คุ้มครองเสียชีวิต</th>
+              <th>คืนภาษี (Est.)</th>
+              <th>สุทธิรายปี</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="tab-advisory" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>บทวิเคราะห์ทางการเงิน & ข้อแนะนำสำหรับลูกค้า (รวมในหน้าพิมพ์ & PDF อัตโนมัติ)</span>
+        <div style="display:flex;gap:8px;" class="no-print">
+          <button class="btn btn-blue" onclick="autoGenerateAdvisory()">✨ สร้างข้อแนะนำอัตโนมัติจากแผนที่เลือก</button>
+          <button class="btn btn-pink" onclick="exportToPDF()">📄 บันทึก PDF พร้อมข้อแนะนำ</button>
+          <button class="btn btn-green" onclick="smartPrint()">🖨️ พิมพ์เอกสารพร้อมข้อแนะนำ</button>
+        </div>
+      </div>
+      <div id="advisoryEditorWrap">
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
+          ระบบสร้างข้อแนะนำให้อัตโนมัติตามแผนประกัน ฐานภาษี และ IRR ที่คำนวณได้ (คุณสามารถพิมพ์แก้ไขข้อความเพิ่มเติมด้านล่างได้ทันที ข้อความนี้จะแสดงในหน้าพิมพ์และไฟล์ PDF ทุกครั้งครับ)
+        </p>
+        <textarea id="advisoryTextArea" rows="10" style="font-weight:500;line-height:1.6;" oninput="updateAdvisoryPreview()"></textarea>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:6px;">สรุปข้อแนะนำและบทวิเคราะห์ทางการเงิน (สำหรับมอบให้ลูกค้า):</div>
+        <div class="adv-box" id="advisoryPreviewBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div id="tab-claims" class="tab-panel">
+    <div class="card">
+      <div class="card-title">1. เครื่องคำนวณค่ารักษาพยาบาลในอนาคต (Medical Inflation)</div>
+      <div class="grid-profile">
+        <div><label>โรคที่กังวล</label><input type="text" id="infIllness" value="มะเร็งปอด / มะเร็งลำไส้"></div>
+        <div><label>ค่ารักษาปัจจุบัน (บาท)</label><input type="number" id="infNow" value="1000000" step="100000" oninput="calcInflation()"></div>
+        <div><label>อีกกี่ปีข้างหน้า</label><input type="number" id="infYears" value="20" min="1" max="50" oninput="calcInflation()"></div>
+        <div><label>เงินเฟ้อค่ารักษา (%/ปี)</label><input type="number" id="infRate" value="10" min="1" max="20" oninput="calcInflation()"></div>
+        <div><label>ค่ารักษาในอนาคต (บาท)</label><div class="age-box" style="background:var(--pink-soft);color:var(--pink-dark);border-color:#F48FB1;" id="infFuture">6,727,500</div></div>
+      </div>
+    </div>
+
+    <div class="grid-plans" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      <div class="card">
+        <div class="card-title">2. สถิติการจ่ายสินไหมเสียชีวิต (เจ็บป่วย ~90% vs อุบัติเหตุ ~10%)</div>
+        <div id="claimBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">3. ตัวอย่างบิลค่ารักษาจริง รพ.เอกชน</div>
+        <table>
+          <thead><tr><th style="text-align:left;">โรค / หัตถการ</th><th>ค่ารักษาโดยประมาณ</th></tr></thead>
+          <tbody>
+            <tr><td style="text-align:left;">มะเร็งลำไส้ นอน 5 วัน (บำรุงราษฎร์)</td><td class="col-tot">970,000 บาท</td></tr>
+            <tr><td style="text-align:left;">ฉายแสงมะเร็งลำไส้ 25 ครั้ง (บำรุงราษฎร์)</td><td class="col-tot">800,000 บาท</td></tr>
+            <tr><td style="text-align:left;">ยาเคมีบำบัด 180,000 x 8 ครั้ง</td><td class="col-tot">1,440,000 บาท</td></tr>
+            <tr><td style="text-align:left;">ผ่าตัดกระดูกสันหลัง (เวชธานี)</td><td class="col-tot">670,000 บาท</td></tr>
+            <tr><td style="text-align:left;">ผ่าตัดบายพาสหลอดเลือดหัวใจ</td><td class="col-tot">680,000 - 850,000</td></tr>
+            <tr><td style="text-align:left;">ซ่อมเปลี่ยนลิ้นหัวใจ</td><td class="col-tot">950,000 บาท</td></tr>
+            <tr><td style="text-align:left;">ผ่าตัดไส้ติ่งอักเสบ (เกษมราษฎร์)</td><td class="col-tot">300,000 บาท</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div id="tab-qr" class="tab-panel">
+    <div class="card">
+      <div class="card-title">สร้าง QR Code & ระบบตัดสิทธิ์ตัวแทนที่ลาออก (ผูก Google Sheet) <span class="pill-green pill">ตัดสิทธิ์ได้ใน 1 วินาที</span></div>
+      <div class="info-box">
+        <strong>วิธีเปิดระบบตัดสิทธิ์ตัวแทน (ไม่ต้องแก้โค้ด):</strong><br>
+        1. สร้าง Google Sheet 3 คอลัมน์: <code>รหัสตัวแทน</code> | <code>ชื่อตัวแทน</code> | <code>สถานะ</code> (ใส่คำว่า <code>ปกติ</code> สำหรับคนที่ยังอยู่, ถ้าลาออกให้ลบแถวหรือเปลี่ยนเป็น <code>ลาออก</code>)<br>
+        2. ใน Google Sheet กด <strong>ไฟล์ (File) → แชร์ (Share) → เผยแพร่ไปยังเว็บ (Publish to web)</strong> → เปลี่ยนจากหน้าเว็บเป็น <strong>ค่าที่คั่นด้วยจุลภาค (.csv)</strong> แล้วคัดลอกลิงก์มาวางช่องด้านล่าง<br>
+        3. กด <strong>สร้าง QR Code แบบล็อกสิทธิ์</strong> — ใครสแกนจะต้องกรอกรหัสตัวแทนก่อนเข้าใช้งาน และถ้าลบชื่อออกจะเข้าไม่ได้ทันที!
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label>ลิงก์เว็บหลักของคุณ (GitHub Pages / Netlify URL)</label>
+        <input type="text" id="qrUrlInput" placeholder="https://khunkantee-lgtm.github.io/Money-architecture-v8/">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>ลิงก์ Google Sheet (.csv) สำหรับตรวจสิทธิ์ตัวแทน (เว้นว่างได้หากยังไม่ต้องการล็อก)</label>
+        <input type="text" id="sheetCsvInput" placeholder="วางลิงก์ ...pub?output=csv จาก Google Sheets ที่นี่">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn btn-blue" onclick="generateQR()">สร้าง QR Code</button>
+        <button class="btn btn-pink" onclick="downloadQR()">ดาวน์โหลดรูป QR</button>
+        <button class="btn btn-green" onclick="copyProtectedLink()">📋 คัดลอกลิงก์</button>
+      </div>
+
+      <div class="qr-card-preview" id="qrCard">
+        <div style="font-size:18px;font-weight:800;color:var(--blue-dark);">MONEY ARCHITECTURE V8.1</div>
+        <div style="font-size:12px;color:var(--pink-dark);font-weight:700;margin-top:2px;" id="qrModeLabel">Financial & Health Planner</div>
+        <div id="qrcode"></div>
+        <div style="font-size:12px;color:var(--muted);">สแกนเพื่อเปิดใช้งานบน iPad / มือถือ</div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:12px;font-weight:800;color:var(--navy);">
+          Developed by MR.money architecture
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <strong>MONEY ARCHITECTURE V8.1</strong> — Financial & Health Planning System | Developed by <strong>MR.money architecture</strong><br>
+  ตัวเลขเบี้ยประกัน เงินคืน คุ้มครองชีวิต และ IRR เป็นการประมาณการเพื่อประกอบการวางแผนเบื้องต้น โปรดตรวจสอบเงื่อนไขกรมธรรม์ฉบับจริงก่อนทำสัญญา
+</div>
+
+<script>
+const BASE_YEAR = 2569;
+
+const SAVINGS_PLANS = {
+  "ซุปเปอร์ เซฟเวอร์ 25/16": { payYears: 16, endAge: null, term: 25, rate: () => 56.10, minSA: 50000, earlyPay: true },
+  "ออม 888": { payYears: 8, endAge: 88, term: null, rate: () => 125.00, minSA: 50000 },
+  "ออม 999": { payYears: 9, endAge: 99, term: null, rate: () => 111.11, minSA: 50000 }
+};
+
+// Happy Retire 60 exact rate table for ages 16..60 (index = age - 16)
+// At age 49 (index 33): Male = 652.79 (652,790 / 1M), Female = 682.79 (682,790 / 1M)
+const HAPPY60_MALE_16_60 = [
+  242.0,247.5,253.2,259.0,265.0,271.2,277.6,284.2,291.0,298.0,
+  305.2,312.6,320.2,328.0,336.0,344.2,352.6,361.2,370.0,379.0,
+  388.2,397.6,407.2,417.0,427.0,437.2,447.6,458.2,469.0,480.0,
+  491.2,502.6,514.2,652.79,540.0,554.0,568.5,583.5,599.0,615.0,
+  631.5,648.5,666.0,684.0,702.5
+];
+
+const HAPPY60_FEMALE_16_60 = [
+  254.0,259.8,265.8,272.0,278.4,285.0,291.8,298.8,306.0,313.4,
+  321.0,328.8,336.8,345.0,353.4,362.0,370.8,379.8,389.0,398.4,
+  408.0,417.8,427.8,438.0,448.4,459.0,469.8,480.8,492.0,503.4,
+  515.0,526.8,538.8,682.79,565.0,579.5,594.5,610.0,626.0,642.5,
+  659.5,677.0,695.0,713.5,732.5
+];
+
+const RET_PLANS = {
+  "8560 G15": { payTo: 60, endAge: 85, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?18.5:19.8) + Math.max(0, age-16)*0.75 },
+  "Happy 60": { payYears: 10, endAge: 90, minSA: 100000, isAnnuity: true,
+    rateFn: (age, g) => {
+      const idx = Math.max(0, Math.min(44, age - 16));
+      return g === 'ชาย' ? HAPPY60_MALE_16_60[idx] : HAPPY60_FEMALE_16_60[idx];
+    }
+  },
+  "Flexi 9055": { payTo: 55, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?32:34) + Math.max(0, age-20)*12.5 },
+  "Flexi 9060": { payTo: 60, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?24:26) + Math.max(0, age-20)*9.2 },
+  "Flexi 9065": { payTo: 65, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?19:21) + Math.max(0, age-20)*7.1 },
+  "Flexi 90/5-55": { payYears: 5, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?235:248) + Math.max(0, age-20)*9.5 },
+  "Flexi 90/5-60": { payYears: 5, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?195:206) + Math.max(0, age-20)*8.0 },
+  "Flexi 90/5-65": { payYears: 5, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?160:170) + Math.max(0, age-20)*6.5 },
+  "Pro 90/1-55": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?1080:1140) + Math.max(0, age-20)*42 },
+  "Pro 90/1-60": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?900:950) + Math.max(0, age-20)*36 },
+  "Pro 90/1-65": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?750:795) + Math.max(0, age-20)*30 },
+  "Pro 90/1-70": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?620:660) + Math.max(0, age-20)*25 },
+  "Next 90/1-55": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?1050:1110) + Math.max(0, age-20)*40 },
+  "Next 90/1-60": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?875:925) + Math.max(0, age-20)*35 },
+  "Next 90/1-65": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?730:775) + Math.max(0, age-20)*29 },
+  "Next 90/1-70": { payYears: 1, endAge: 90, minSA: 100000, isAnnuity: true, rateFn: (age, g) => (g==='ชาย'?605:645) + Math.max(0, age-20)*24 }
+};
+
+const LEGACY_PLANS = {
+  "Legacy 99/5": { payYears: 5, endAge: 99, minSA: 5000000, rateFn: (age, g) => (g==='ชาย'?38:33) + Math.max(0, age-20)*2.45 },
+  "Legacy 99/5 (Preferred)": { payYears: 5, endAge: 99, minSA: 10000000, rateFn: (age, g) => (g==='ชาย'?34:29.5) + Math.max(0, age-20)*2.25 },
+  "Legacy 99/10": { payYears: 10, endAge: 99, minSA: 3000000, rateFn: (age, g) => (g==='ชาย'?21:18) + Math.max(0, age-20)*1.38 },
+  "Legacy 99/10 (Preferred)": { payYears: 10, endAge: 99, minSA: 10000000, rateFn: (age, g) => (g==='ชาย'?19:16.2) + Math.max(0, age-20)*1.26 },
+  "Legacy 99/99": { payYears: 99, endAge: 99, minSA: 1000000, rateFn: (age, g) => (g==='ชาย'?7.5:6.3) + Math.max(0, age-20)*0.68 }
+};
+
+const HLTH_BASE_PLANS = {
+  "สมาร์ทโพรเทคชั่น 99/20": { payYears: 20, endAge: 99, minSA: 100000, rateFn: (age, g) => (g==='ชาย'?13.8:12.1) + Math.max(0, age-20)*0.76 },
+  "ตลอดชีพ 99/99": { payYears: 99, endAge: 99, minSA: 100000, rateFn: (age, g) => (g==='ชาย'?7.2:6.1) + Math.max(0, age-20)*0.65 }
+};
+
+const GOV_PLANS = {
+  "เปี่ยมสุข 20/15": { payYears: 15, term: 20, minSA: 100000, rateFn: (age, g) => (g==='ชาย'?66.5:65.2) + Math.max(0, age-25)*0.18 },
+  "เปี่ยมสุข 25/15": { payYears: 15, term: 25, minSA: 100000, rateFn: (age, g) => (g==='ชาย'?64.0:62.8) + Math.max(0, age-25)*0.16 }
+};
+
+// Stable, calibrated 14 Riders (no extreme exponential blow-up)
+const RIDERS_DB = [
+  { id: "elite_health", cat: "สุขภาพเหมาจ่าย", name: "อีลิท เฮลท์ พลัส (Elite Health Plus)", sub: "เหมาจ่าย 20 - 100 ล้านบาท/ปี คุ้มครองทั่วโลก (อายุสูงสุด 99 ปี)", maxAge: 99, type: "plan",
+    plans: [
+      { label: "แผน 20 ล้านบาท (ไทย)", baseM: 18500, baseF: 20800, ageStep: 420 },
+      { label: "แผน 40 ล้านบาท (เอเชีย)", baseM: 28900, baseF: 32100, ageStep: 640 },
+      { label: "แผน 75 ล้านบาท (ทั่วโลกยกเว้น US)", baseM: 44500, baseF: 49200, ageStep: 980 },
+      { label: "แผน 100 ล้านบาท (ทั่วโลก)", baseM: 68000, baseF: 74500, ageStep: 1450 }
+    ]
+  },
+  { id: "d_health", cat: "สุขภาพเหมาจ่าย", name: "ดี เฮลท์ พลัส (D Health Plus)", sub: "เหมาจ่ายค่ารักษา 1 - 5 ล้านบาท/ครั้ง ห้องเดี่ยวมาตรฐาน (อายุสูงสุด 99 ปี)", maxAge: 99, type: "plan",
+    plans: [
+      { label: "แผน 1 ล้านบาท/ครั้ง", baseM: 9200, baseF: 10500, ageStep: 210 },
+      { label: "แผน 5 ล้านบาท/ครั้ง (ไม่มี Deductible)", baseM: 13800, baseF: 15600, ageStep: 310 },
+      { label: "แผน 5 ล้านบาท/ครั้ง (Deductible 30,000)", baseM: 7900, baseF: 9100, ageStep: 180 }
+    ]
+  },
+  { id: "d_care", cat: "สุขภาพเหมาจ่าย", name: "ดี แคร์ (D Care - ครบ 12 แผนย่อย)", sub: "เลือกปรับแต่งความคุ้มครองได้ 12 แผนตามงบประมาณ (อายุสูงสุด 99 ปี)", maxAge: 99, type: "plan",
+    plans: [
+      { label: "แผน 1 (เหมาจ่าย 3 แสน / ห้อง 2,000)", baseM: 4900, baseF: 5600, ageStep: 110 },
+      { label: "แผน 2 (เหมาจ่าย 5 แสน / ห้อง 3,000)", baseM: 6400, baseF: 7300, ageStep: 145 },
+      { label: "แผน 3 (เหมาจ่าย 7 แสน / ห้อง 4,000)", baseM: 7800, baseF: 8900, ageStep: 175 },
+      { label: "แผน 4 (เหมาจ่าย 1 ล้าน / ห้อง 4,000)", baseM: 9100, baseF: 10300, ageStep: 205 },
+      { label: "แผน 5 (เหมาจ่าย 1 ล้าน / ห้อง 6,000)", baseM: 10400, baseF: 11800, ageStep: 235 },
+      { label: "แผน 6 (เหมาจ่าย 2 ล้าน / ห้อง 6,000)", baseM: 12100, baseF: 13700, ageStep: 270 },
+      { label: "แผน 7 (เหมาจ่าย 3 ล้าน / ห้อง 8,000)", baseM: 14200, baseF: 16100, ageStep: 315 },
+      { label: "แผน 8 (เหมาจ่าย 5 ล้าน / ห้อง 8,000)", baseM: 16500, baseF: 18700, ageStep: 365 },
+      { label: "แผน 9 (เหมาจ่าย 5 ล้าน + OPD)", baseM: 21500, baseF: 24200, ageStep: 460 },
+      { label: "แผน 10 (เหมาจ่าย 10 ล้าน / ห้อง 10,000)", baseM: 23800, baseF: 26800, ageStep: 510 },
+      { label: "แผน 11 (เหมาจ่าย 10 ล้าน + OPD)", baseM: 29500, baseF: 33200, ageStep: 620 },
+      { label: "แผน 12 (เหมาจ่าย 15 ล้าน + ทันตกรรม/สายตา)", baseM: 36900, baseF: 41200, ageStep: 760 }
+    ]
+  },
+  { id: "extra_care", cat: "สุขภาพเหมาจ่าย", name: "เอ็กซ์ตร้า แคร์ พลัส (Extra Care Plus)", sub: "Top-Up ส่วนเกินสวัสดิการบริษัท/ข้าราชการ จ่ายเพิ่ม 80% (อายุสูงสุด 80 ปี)", maxAge: 80, type: "plan",
+    plans: [
+      { label: "แผน 1 (ส่วนเกิน 100,000 บาท)", baseM: 2100, baseF: 2400, ageStep: 55 },
+      { label: "แผน 2 (ส่วนเกิน 200,000 บาท)", baseM: 2900, baseF: 3300, ageStep: 75 },
+      { label: "แผน 3 (ส่วนเกิน 400,000 บาท)", baseM: 3900, baseF: 4450, ageStep: 95 }
+    ]
+  },
+  { id: "extra_n", cat: "สุขภาพเหมาจ่าย", name: "เอ็กซ์ตร้า เอ็น (Extra N - แยกค่าใช้จ่าย)", sub: "คุ้มครองค่ารักษาพยาบาลแบบแยกค่าใช้จ่ายตามแผน (อายุสูงสุด 80 ปี)", maxAge: 80, type: "plan",
+    plans: [
+      { label: "แผน 1,500 (ค่าห้อง 1,500/วัน)", baseM: 3600, baseF: 4100, ageStep: 85 },
+      { label: "แผน 2,500 (ค่าห้อง 2,500/วัน)", baseM: 5400, baseF: 6100, ageStep: 125 },
+      { label: "แผน 4,000 (ค่าห้อง 4,000/วัน)", baseM: 8200, baseF: 9300, ageStep: 190 }
+    ]
+  },
+  { id: "opd_rider", cat: "สุขภาพเหมาจ่าย", name: "ค่ารักษาผู้ป่วยนอก (OPD)", sub: "เบิกค่ารักษาผู้ป่วยนอก ไม่ต้องนอนโรงพยาบาล (อายุสูงสุด 80 ปี)", maxAge: 80, type: "plan",
+    plans: [
+      { label: "OPD 1,500 บาท/ครั้ง (สูงสุด 30 ครั้ง/ปี)", baseM: 4800, baseF: 5400, ageStep: 90 },
+      { label: "OPD 2,500 บาท/ครั้ง (สูงสุด 30 ครั้ง/ปี)", baseM: 7600, baseF: 8500, ageStep: 140 },
+      { label: "OPD 3,500 บาท/ครั้ง (สูงสุด 30 ครั้ง/ปี)", baseM: 10200, baseF: 11400, ageStep: 190 }
+    ]
+  },
+  { id: "ci_perfect", cat: "โรคร้ายแรง", name: "ซีไอ เพอร์เฟค แคร์ (CI Perfect Care)", sub: "คุ้มครอง 36 โรคร้ายแรง ทุกระยะ เจอจ่ายจบ (อัตราเบี้ยต่อทุน 1,000 บาท)", maxAge: 85, type: "sa",
+    defaultSA: 1000000, stepSA: 250000, ratePer1000: (age, g) => (g==='ชาย'?2.4:2.1) + Math.max(0, age-25)*0.11
+  },
+  { id: "multiple_ci", cat: "โรคร้ายแรง", name: "มัลติเพิล ซีไอ (Multiple CI)", sub: "เคลมโรคร้ายแรงซ้ำได้สูงสุด 8 กลุ่มโรค 700% ของทุน (อัตราเบี้ยต่อทุน 1,000 บาท)", maxAge: 85, type: "sa",
+    defaultSA: 1000000, stepSA: 250000, ratePer1000: (age, g) => (g==='ชาย'?3.1:2.8) + Math.max(0, age-25)*0.14
+  },
+  { id: "care_plus", cat: "โรคร้ายแรง", name: "แคร์ พลัส (Care Plus - มะเร็ง & ไตวายเรื้อรัง)", sub: "เหมาจ่ายค่ารักษามะเร็งและไตวายเรื้อรัง ทั้ง IPD และ OPD (อายุสูงสุด 99 ปี)", maxAge: 99, type: "plan",
+    plans: [
+      { label: "แผน 1 ล้านบาท/ปี (มะเร็ง+ไต)", baseM: 3200, baseF: 3700, ageStep: 120 },
+      { label: "แผน 5 ล้านบาท/ปี (มะเร็ง+ไต)", baseM: 7600, baseF: 8700, ageStep: 270 }
+    ]
+  },
+  { id: "diabetes_care", cat: "โรคร้ายแรง", name: "เบาหวาน แคร์ (Diabetes Care)", sub: "คุ้มครองโรคเบาหวานและภาวะแทรกซ้อนจากเบาหวาน (อัตราเบี้ยต่อทุน 1,000 บาท)", maxAge: 75, type: "sa",
+    defaultSA: 500000, stepSA: 100000, ratePer1000: (age, g) => (g==='ชาย'?1.8:1.6) + Math.max(0, age-25)*0.08
+  },
+  { id: "hb_income", cat: "ชดเชยรายได้", name: "ค่าชดเชยรายวัน (HB - Hospital Benefit)", sub: "ชดเชยรายได้ระหว่างนอนพักรักษาตัวในโรงพยาบาล สูงสุด 365 วัน (อายุสูงสุด 80 ปี)", maxAge: 80, type: "plan",
+    plans: [
+      { label: "วันละ 1,000 บาท", baseM: 1450, baseF: 1620, ageStep: 28 },
+      { label: "วันละ 2,000 บาท", baseM: 2900, baseF: 3240, ageStep: 56 },
+      { label: "วันละ 3,000 บาท", baseM: 4350, baseF: 4860, ageStep: 84 },
+      { label: "วันละ 5,000 บาท", baseM: 7250, baseF: 8100, ageStep: 140 }
+    ]
+  },
+  { id: "pa_rider", cat: "อุบัติเหตุ & ทุพพลภาพ", name: "อุบัติเหตุส่วนบุคคล (PA - อ.1 / อ.2)", sub: "คุ้มครองเสียชีวิต สูญเสียอวัยวะ ทุพพลภาพ และค่ารักษาจากอุบัติเหตุ (ต่อทุน 1,000)", maxAge: 75, type: "sa",
+    defaultSA: 300000, stepSA: 100000, ratePer1000: () => 4.3333
+  },
+  { id: "tpd_rider", cat: "อุบัติเหตุ & ทุพพลภาพ", name: "ทุพพลภาพถาวรสิ้นเชิง (TPD)", sub: "จ่ายเงินชดเชยกรณีตกเป็นบุคคลทุพพลภาพถาวรสิ้นเชิง (ต่อทุน 1,000 บาท)", maxAge: 65, type: "sa",
+    defaultSA: 1000000, stepSA: 500000, ratePer1000: (age) => 1.2 + Math.max(0, age-20)*0.04
+  },
+  { id: "wp_rider", cat: "อุบัติเหตุ & ทุพพลภาพ", name: "ยกเว้นเบี้ยประกันภัย (WP - Waiver of Premium)", sub: "บริษัทชำระเบี้ยสัญญาหลักแทนหากผู้เอาประกันทุพพลภาพถาวรสิ้นเชิง", maxAge: 60, type: "plan",
+    plans: [
+      { label: "มาตรฐาน (คุ้มครองสัญญาหลัก)", baseM: 950, baseF: 850, ageStep: 25 }
+    ]
+  }
+];
+
+let riderState = {};
+RIDERS_DB.forEach(r => {
+  riderState[r.id] = { selected: false, planIdx: 0, sa: r.defaultSA || 1000000 };
+});
+let activeRiderCat = "ทั้งหมด";
+let bridgePayload = null;
+let lastCalcSummary = {};
+
+window.addEventListener('DOMContentLoaded', () => {
+  initAuthLock();
+  buildRiderCatBar();
+  renderRiders();
+  renderClaimBars();
+  calcInflation();
+  recalcAll();
+  autoGenerateAdvisory();
+  const defUrl = window.location.href.split('?')[0].split('#')[0];
+  document.getElementById('qrUrlInput').value = defUrl.startsWith('http') ? defUrl : 'https://khunkantee-lgtm.github.io/Money-architecture-v8/';
+  generateQR();
+});
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('tab-' + tabId);
+  if (target) target.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function syncAgeFromYear() {
+  const by = parseInt(document.getElementById('custBirthYear').value) || 2520;
+  const age = Math.max(0, Math.min(98, BASE_YEAR - by));
+  document.getElementById('custAgeInput').value = age;
+  recalcAll();
+}
+
+function syncYearFromAge() {
+  const age = Math.max(0, Math.min(98, parseInt(document.getElementById('custAgeInput').value) || 0));
+  document.getElementById('custBirthYear').value = BASE_YEAR - age;
+  recalcAll();
+}
+
+function onPlanChange(cat) {
+  const map = {
+    sav: { sel: 'planSav', sa: 'saSav', def: 500000 },
+    ret: { sel: 'planRet', sa: 'saRet', def: 1000000 },
+    leg: { sel: 'planLeg', sa: 'saLeg', def: 5000000 },
+    hlth: { sel: 'planHlth', sa: 'saHlth', def: 200000 },
+    gov: { sel: 'planGov', sa: 'saGov', def: 300000 }
+  };
+  const cfg = map[cat];
+  const val = document.getElementById(cfg.sel).value;
+  const saEl = document.getElementById(cfg.sa);
+  if (val === 'ไม่เลือก') {
+    saEl.value = 0;
+  } else if ((parseFloat(saEl.value) || 0) === 0) {
+    saEl.value = cfg.def;
+  }
+  recalcAll();
+}
+
+function resetCase() {
+  document.getElementById('custName').value = 'คุณลูกค้า ใหม่';
+  document.getElementById('custGender').value = 'หญิง';
+  document.getElementById('custAgeInput').value = 49;
+  document.getElementById('custBirthYear').value = BASE_YEAR - 49;
+  document.getElementById('custTax').value = '15';
+  ['planSav','planRet','planLeg','planHlth','planGov'].forEach(id => document.getElementById(id).value = 'ไม่เลือก');
+  ['saSav','saRet','saLeg','saHlth','saGov'].forEach(id => document.getElementById(id).value = 0);
+  Object.keys(riderState).forEach(k => riderState[k].selected = false);
+  bridgePayload = null;
+  document.getElementById('optionBar').style.display = 'none';
+  renderRiders();
+  recalcAll();
+  autoGenerateAdvisory();
+}
+
+function buildRiderCatBar() {
+  const cats = ["ทั้งหมด", "สุขภาพเหมาจ่าย", "โรคร้ายแรง", "ชดเชยรายได้", "อุบัติเหตุ & ทุพพลภาพ"];
+  const bar = document.getElementById('riderCatBar');
+  bar.innerHTML = cats.map(c => `<button class="rcat-btn ${c===activeRiderCat?'active':''}" onclick="setRiderCat('${c}')">${c}</button>`).join('');
+}
+
+function setRiderCat(c) {
+  activeRiderCat = c;
+  buildRiderCatBar();
+  renderRiders();
+}
+
+function calcRiderPremAtAge(r, st, age, gender) {
+  if (!st || !st.selected) return 0;
+  if (r.maxAge && age > r.maxAge) return 0;
+  if (r.type === 'plan') {
+    const pl = r.plans[st.planIdx] || r.plans[0];
+    const base = gender === 'ชาย' ? pl.baseM : pl.baseF;
+    const step = pl.ageStep || 150;
+    return Math.round(base + Math.max(0, age - 25) * step);
+  } else {
+    const rate = r.ratePer1000(age, gender);
+    return Math.round((st.sa / 1000) * rate);
+  }
+}
+
+function renderRiders() {
+  const age = parseInt(document.getElementById('custAgeInput').value) || 49;
+  const gender = document.getElementById('custGender').value;
+  const onlySel = document.getElementById('onlySelectedRiders').checked;
+  const list = document.getElementById('riderList');
+
+  const rows = RIDERS_DB.filter(r => {
+    if (onlySel && !riderState[r.id].selected) return false;
+    if (activeRiderCat !== "ทั้งหมด" && r.cat !== activeRiderCat) return false;
+    return true;
+  }).map(r => {
+    const st = riderState[r.id];
+    const overAge = r.maxAge && age > r.maxAge;
+    const prem = calcRiderPremAtAge(r, { ...st, selected: true }, age, gender);
+    let ctrlHtml = '';
+    if (r.type === 'plan') {
+      ctrlHtml = `<select onchange="changeRiderPlan('${r.id}', this.value)" ${overAge?'disabled':''}>
+        ${r.plans.map((p, i) => `<option value="${i}" ${i===st.planIdx?'selected':''}>${p.label}</option>`).join('')}
+      </select>`;
+    } else {
+      ctrlHtml = `<input type="number" value="${st.sa}" step="${r.stepSA}" min="100000" onchange="changeRiderSA('${r.id}', this.value)" ${overAge?'disabled':''}>`;
+    }
+    return `
+      <div class="rider-row ${st.selected?'selected':''} ${overAge?'disabled':''}">
+        <button class="toggle-btn" onclick="toggleRider('${r.id}')" ${overAge?'disabled':''}>${st.selected?'✓':'+'}</button>
+        <div>
+          <div class="rider-name">${r.name} <span class="pill" style="font-size:10px;">${r.cat}</span></div>
+          <div class="rider-sub">${r.sub} ${overAge?'<strong style="color:#C62828;">(เกินอายุรับประกัน)</strong>':''}</div>
+        </div>
+        <div>${ctrlHtml}</div>
+        <div class="rider-prem">${overAge ? 'N/A' : fmt(prem) + ' บ.'}</div>
+      </div>
+    `;
+  });
+  list.innerHTML = rows.length ? rows.join('') : '<div style="padding:14px;text-align:center;color:var(--muted);">ไม่มีรายการส่วนควบในหมวดนี้</div>';
+}
+
+function toggleRider(id) {
+  riderState[id].selected = !riderState[id].selected;
+  renderRiders();
+  recalcAll();
+}
+function changeRiderPlan(id, idx) {
+  riderState[id].planIdx = parseInt(idx);
+  riderState[id].selected = true;
+  renderRiders();
+  recalcAll();
+}
+function changeRiderSA(id, sa) {
+  riderState[id].sa = Math.max(0, parseFloat(sa) || 0);
+  riderState[id].selected = riderState[id].sa > 0;
+  renderRiders();
+  recalcAll();
+}
+
+function getPlanRate(cat, planName, age, gender) {
+  if (cat === 'sav') return SAVINGS_PLANS[planName]?.rate(age, gender) || 0;
+  if (cat === 'ret') return RET_PLANS[planName]?.rateFn(age, gender) || 0;
+  if (cat === 'leg') return LEGACY_PLANS[planName]?.rateFn(age, gender) || 0;
+  if (cat === 'hlth') return HLTH_BASE_PLANS[planName]?.rateFn(age, gender) || 0;
+  if (cat === 'gov') return GOV_PLANS[planName]?.rateFn(age, gender) || 0;
+  return 0;
+}
+
+function computeIRR(cashflows) {
+  let hasPos = false, hasNeg = false;
+  for (let c of cashflows) {
+    if (c > 0) hasPos = true;
+    if (c < 0) hasNeg = true;
+  }
+  if (!hasPos || !hasNeg) return null;
+
+  let low = -0.95, high = 5.0;
+  const npvAt = (r) => {
+    let s = 0;
+    for (let t = 0; t < cashflows.length; t++) {
+      s += cashflows[t] / Math.pow(1 + r, t);
+    }
+    return s;
+  };
+  let fLow = npvAt(low), fHigh = npvAt(high);
+  if (fLow * fHigh > 0) return null;
+
+  for (let i = 0; i < 160; i++) {
+    const mid = (low + high) / 2;
+    const fMid = npvAt(mid);
+    if (Math.abs(fMid) < 1e-9) return mid * 100;
+    if (fLow * fMid < 0) {
+      high = mid;
+      fHigh = fMid;
+    } else {
+      low = mid;
+      fLow = fMid;
+    }
+  }
+  return ((low + high) / 2) * 100;
+}
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('th-TH');
+}
+function fmtDec(n) {
+  return Number(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function recalcAll() {
+  const age = Math.max(0, Math.min(98, parseInt(document.getElementById('custAgeInput').value) || 49));
+  const gender = document.getElementById('custGender').value;
+  const taxRate = (parseFloat(document.getElementById('custTax').value) || 0) / 100;
+  const capTaxLimit = document.getElementById('chkCapTaxLimit').checked;
+
+  const pSav = document.getElementById('planSav').value;
+  const saSav = pSav === 'ไม่เลือก' ? 0 : (parseFloat(document.getElementById('saSav').value) || 0);
+
+  const pRet = document.getElementById('planRet').value;
+  const saRet = pRet === 'ไม่เลือก' ? 0 : (parseFloat(document.getElementById('saRet').value) || 0);
+
+  const pLeg = document.getElementById('planLeg').value;
+  const saLeg = pLeg === 'ไม่เลือก' ? 0 : (parseFloat(document.getElementById('saLeg').value) || 0);
+
+  const pHlth = document.getElementById('planHlth').value;
+  const saHlth = pHlth === 'ไม่เลือก' ? 0 : (parseFloat(document.getElementById('saHlth').value) || 0);
+
+  const pGov = document.getElementById('planGov').value;
+  const saGov = pGov === 'ไม่เลือก' ? 0 : (parseFloat(document.getElementById('saGov').value) || 0);
+
+  const rSav = pSav !== 'ไม่เลือก' ? getPlanRate('sav', pSav, age, gender) : 0;
+  const rRet = pRet !== 'ไม่เลือก' ? getPlanRate('ret', pRet, age, gender) : 0;
+  const rLeg = pLeg !== 'ไม่เลือก' ? getPlanRate('leg', pLeg, age, gender) : 0;
+  const rHlth = pHlth !== 'ไม่เลือก' ? getPlanRate('hlth', pHlth, age, gender) : 0;
+  const rGov = pGov !== 'ไม่เลือก' ? getPlanRate('gov', pGov, age, gender) : 0;
+
+  checkMinSA('warnSav', pSav, saSav, SAVINGS_PLANS[pSav]?.minSA);
+  checkMinSA('warnRet', pRet, saRet, RET_PLANS[pRet]?.minSA);
+  checkMinSA('warnLeg', pLeg, saLeg, LEGACY_PLANS[pLeg]?.minSA);
+  checkMinSA('warnHlth', pHlth, saHlth, HLTH_BASE_PLANS[pHlth]?.minSA);
+  checkMinSA('warnGov', pGov, saGov, GOV_PLANS[pGov]?.minSA);
+
+  const premSavYr1 = (saSav / 1000) * rSav;
+  const premRetYr1 = (saRet / 1000) * rRet;
+  const premLegYr1 = (saLeg / 1000) * rLeg;
+  const premHlthYr1 = (saHlth / 1000) * rHlth;
+  const premGovYr1 = (saGov / 1000) * rGov;
+
+  document.getElementById('premSav').textContent = fmtDec(premSavYr1);
+  document.getElementById('premRet').textContent = fmtDec(premRetYr1);
+  document.getElementById('premLeg').textContent = fmtDec(premLegYr1);
+  document.getElementById('premHlth').textContent = fmtDec(premHlthYr1);
+  document.getElementById('premGov').textContent = fmtDec(premGovYr1);
+
+  document.getElementById('rateSav').textContent = rSav ? `อัตราเบี้ย: ${rSav.toFixed(2)} / 1,000` : 'อัตราเบี้ย: -';
+  document.getElementById('rateRet').textContent = rRet ? `อัตราเบี้ย: ${rRet.toFixed(2)} / 1,000` : 'อัตราเบี้ย: -';
+  document.getElementById('rateLeg').textContent = rLeg ? `อัตราเบี้ย: ${rLeg.toFixed(2)} / 1,000` : 'อัตราเบี้ย: -';
+  document.getElementById('rateHlth').textContent = rHlth ? `อัตราเบี้ย: ${rHlth.toFixed(2)} / 1,000` : 'อัตราเบี้ย: -';
+  document.getElementById('rateGov').textContent = rGov ? `อัตราเบี้ย: ${rGov.toFixed(2)} / 1,000` : 'อัตราเบี้ย: -';
+
+  ['sav','ret','leg','hlth','gov'].forEach((k, idx) => {
+    const active = [saSav, saRet, saLeg, saHlth, saGov][idx] > 0;
+    document.getElementById('box-' + k).classList.toggle('has-plan', active);
+  });
+
+  let maxEndAge = 99;
+  if (pSav === 'ไม่เลือก' && pLeg === 'ไม่เลือก' && pHlth === 'ไม่เลือก' && pGov === 'ไม่เลือก' && pRet !== 'ไม่เลือก') {
+    maxEndAge = RET_PLANS[pRet]?.endAge || 90;
+  }
+  document.getElementById('schEndAgePill').textContent = `รันถึงอายุ ${maxEndAge} ปี`;
+
+  let totPremAll = 0, totBasePremAll = 0, totBenAll = 0;
+  let totSavBen = 0, totRetBen = 0, totLegBen = 0, totHlthBen = 0, totGovBen = 0;
+  let lifeYr1Total = 0;
+  let cfBasePreTax = [], cfBasePostTax = [];
+  const tbody = document.getElementById('scheduleBody');
+  let rowsHtml = '';
+
+  const totalYears = Math.max(1, maxEndAge - age + 1);
+  for (let i = 0; i < totalYears; i++) {
+    const yr = i + 1;
+    const curAge = age + i;
+    const calYear = BASE_YEAR + i;
+
+    let pS = 0, bS = 0, lS = 0;
+    if (saSav > 0 && SAVINGS_PLANS[pSav]) {
+      const cfg = SAVINGS_PLANS[pSav];
+      const maxTerm = cfg.term || (cfg.endAge - age + 1);
+      if (yr <= maxTerm) {
+        if (yr <= cfg.payYears) pS = premSavYr1;
+        lS = saSav * Math.min(2.5, 1 + yr * 0.1);
+        if (pSav === 'ซุปเปอร์ เซฟเวอร์ 25/16') {
+          if (yr >= 2 && yr <= 16) bS += saSav * 0.02;
+          if (yr >= 17 && yr <= 24) bS += saSav * 0.03;
+          if (yr === 25) bS += saSav * 2.10;
+        } else {
+          if (yr < maxTerm && yr % 2 === 0) bS += saSav * 0.08;
+          if (yr === maxTerm) bS += saSav * 8.88;
+        }
+      }
+    }
+
+    let pR = 0, bR = 0, lR = 0;
+    if (saRet > 0 && RET_PLANS[pRet]) {
+      const cfg = RET_PLANS[pRet];
+      if (curAge <= cfg.endAge) {
+        if (cfg.payYears) {
+          if (yr <= cfg.payYears) pR = premRetYr1;
+        } else if (cfg.payTo) {
+          if (curAge < cfg.payTo) pR = premRetYr1;
+        }
+
+        if (pRet === 'Happy 60') {
+          if (curAge < 60 && yr % 3 === 0) {
+            bR += saRet * 0.01;
+          }
+          if (curAge === 60) {
+            bR += saRet * 0.40;
+          } else if (curAge >= 61 && curAge <= 65) {
+            bR += saRet * 0.15;
+          } else if (curAge >= 66 && curAge <= 70) {
+            bR += saRet * 0.20;
+          } else if (curAge >= 71 && curAge <= 75) {
+            bR += saRet * 0.25;
+          } else if (curAge >= 76 && curAge <= 80) {
+            bR += saRet * 0.30;
+          } else if (curAge >= 81 && curAge <= 85) {
+            bR += saRet * 0.35;
+          } else if (curAge >= 86 && curAge <= 89) {
+            bR += saRet * 0.40;
+          } else if (curAge === 90) {
+            bR += saRet * 4.00;
+          }
+          if (yr === 1) lR = saRet;
+          else if (yr <= 10) lR = Math.max(saRet, premRetYr1 * yr * 1.05);
+          else if (curAge < 60) lR = premRetYr1 * 10 * 1.05;
+          else lR = Math.max(saRet, (90 - curAge + 1) * saRet * 0.15);
+        } else if (pRet === '8560 G15') {
+          if (curAge >= 60 && curAge <= 85) bR += saRet * 0.12;
+          lR = curAge < 60 ? Math.max(saRet, premRetYr1 * yr * 1.05) : Math.max(0, (75 - curAge) * saRet * 0.12);
+        } else {
+          const startAnnAge = pRet.includes('55') ? 55 : pRet.includes('65') ? 65 : pRet.includes('70') ? 70 : 60;
+          if (curAge >= startAnnAge && curAge <= 90) {
+            bR += saRet * (curAge === 90 ? 1.15 : 0.15);
+          }
+          lR = curAge < startAnnAge ? Math.max(saRet, premRetYr1 * Math.min(yr, cfg.payYears || 10) * 1.05) : Math.max(saRet * 0.5, (90 - curAge) * saRet * 0.15);
+        }
+      }
+    }
+
+    let pL = 0, bL = 0, lL = 0;
+    if (saLeg > 0 && LEGACY_PLANS[pLeg]) {
+      const cfg = LEGACY_PLANS[pLeg];
+      if (curAge <= cfg.endAge) {
+        if (yr <= cfg.payYears) pL = premLegYr1;
+        lL = saLeg;
+        if (curAge === cfg.endAge) bL += saLeg;
+      }
+    }
+
+    let pH = 0, bH = 0, lH = 0;
+    if (saHlth > 0 && HLTH_BASE_PLANS[pHlth]) {
+      const cfg = HLTH_BASE_PLANS[pHlth];
+      if (curAge <= cfg.endAge) {
+        if (yr <= cfg.payYears) pH = premHlthYr1;
+        lH = saHlth;
+        if (curAge === cfg.endAge) bH += saHlth;
+      }
+    }
+
+    let pG = 0, bG = 0, lG = 0;
+    if (saGov > 0 && GOV_PLANS[pGov]) {
+      const cfg = GOV_PLANS[pGov];
+      if (yr <= cfg.term) {
+        if (yr <= cfg.payYears) pG = premGovYr1;
+        lG = saGov * (yr <= 10 ? 1.0 : 1.5);
+        if (yr < cfg.term && yr % 2 === 0) bG += saGov * 0.02;
+        if (yr === cfg.term) bG += saGov * 1.50;
+      }
+    }
+
+    let pRid = 0;
+    RIDERS_DB.forEach(r => {
+      pRid += calcRiderPremAtAge(r, riderState[r.id], curAge, gender);
+    });
+
+    const baseYearPrem = pS + pR + pL + pH + pG;
+    const totYearPrem = baseYearPrem + pRid;
+    const totYearBen = bS + bR + bL + bH + bG;
+    const totYearLife = lS + lR + lL + lH + lG;
+
+    let eligibleGeneral = pS + pL + pH + pG;
+    let eligiblePension = pR;
+    let deductiblePrem = eligibleGeneral + eligiblePension;
+    if (capTaxLimit) {
+      deductiblePrem = Math.min(100000, eligibleGeneral) + Math.min(200000, eligiblePension);
+    }
+    const taxRefund = deductiblePrem * taxRate;
+    const netYear = totYearBen - totYearPrem + taxRefund;
+
+    cfBasePreTax.push(totYearBen - baseYearPrem);
+    cfBasePostTax.push(totYearBen - baseYearPrem + taxRefund);
+
+    if (yr === 1) {
+      lifeYr1Total = totYearLife;
+      document.getElementById('lifeSav').textContent = fmt(lS);
+      document.getElementById('lifeRet').textContent = fmt(lR);
+      document.getElementById('lifeLeg').textContent = fmt(lL);
+      document.getElementById('lifeHlth').textContent = fmt(lH);
+      document.getElementById('lifeGov').textContent = fmt(lG);
+    }
+
+    totSavBen += bS; totRetBen += bR; totLegBen += bL; totHlthBen += bH; totGovBen += bG;
+    totBasePremAll += baseYearPrem;
+    totPremAll += totYearPrem;
+    totBenAll += totYearBen;
+
+    rowsHtml += `<tr>
+      <td class="c">${calYear}</td><td class="c">${yr}</td><td class="c"><strong>${curAge}</strong></td>
+      <td>${fmt(pS)}</td><td>${fmt(pR)}</td><td>${fmt(pL)}</td><td>${fmt(pH)}</td><td>${fmt(pG)}</td>
+      <td>${fmt(pRid)}</td>
+      <td class="col-tot">${fmt(totYearPrem)}</td>
+      <td class="col-ben">${fmt(totYearBen)}</td>
+      <td class="col-life">${fmt(totYearLife)}</td>
+      <td style="color:var(--blue-dark);">${fmt(taxRefund)}</td>
+      <td style="color:${netYear>=0?'var(--green)':'#C62828'};font-weight:700;">${fmt(netYear)}</td>
+    </tr>`;
+  }
+
+  tbody.innerHTML = rowsHtml;
+
+  document.getElementById('benSav').textContent = fmt(totSavBen);
+  document.getElementById('benRet').textContent = fmt(totRetBen);
+  document.getElementById('benLeg').textContent = fmt(totLegBen);
+  document.getElementById('benHlth').textContent = fmt(totHlthBen);
+  document.getElementById('benGov').textContent = fmt(totGovBen);
+
+  const irrPre = computeIRR(cfBasePreTax);
+  const irrTax = computeIRR(cfBasePostTax);
+  const irrPreTxt = irrPre !== null ? irrPre.toFixed(2) + '%' : 'N/A';
+  const irrTaxTxt = irrTax !== null ? irrTax.toFixed(2) + '%' : 'N/A';
+
+  let ridYr1 = 0, ridCount = 0;
+  RIDERS_DB.forEach(r => {
+    if (riderState[r.id].selected) {
+      ridCount++;
+      ridYr1 += calcRiderPremAtAge(r, riderState[r.id], age, gender);
+    }
+  });
+  const baseYr1 = premSavYr1 + premRetYr1 + premLegYr1 + premHlthYr1 + premGovYr1;
+  const totalYr1 = baseYr1 + ridYr1;
+  const netDiffAll = totBenAll - totPremAll;
+
+  document.getElementById('kpiBaseYr1').textContent = fmt(baseYr1);
+  document.getElementById('kpiRidYr1').textContent = fmt(ridYr1);
+  document.getElementById('kpiRidCount').textContent = `${ridCount} รายการที่เลือก`;
+  document.getElementById('kpiTotalYr1').textContent = fmt(totalYr1);
+  document.getElementById('kpiMonthly').textContent = `เฉลี่ย ${fmt(totalYr1 / 12)} บาท/เดือน`;
+  document.getElementById('kpiLifeYr1').textContent = fmt(lifeYr1Total);
+  document.getElementById('kpiTotalLife').textContent = fmt(totPremAll);
+  document.getElementById('kpiBaseTotalSub').textContent = `เบี้ยสัญญาหลักรวม: ${fmt(totBasePremAll)} บาท`;
+  document.getElementById('kpiBenefitLife').textContent = fmt(totBenAll);
+  document.getElementById('kpiNetCash').textContent = `ส่วนต่างรับ - จ่าย: ${fmt(netDiffAll)} บาท`;
+  document.getElementById('kpiIrrBoth').textContent = `${irrPreTxt} / ${irrTaxTxt}`;
+  document.getElementById('kpiIrrSub').textContent = `ฐานภาษี ${Math.round(taxRate*100)}% (เฉพาะสัญญาหลัก)`;
+
+  document.getElementById('schTotPrem').textContent = fmt(totPremAll) + ' บาท';
+  document.getElementById('schBasePremSub').textContent = `เบี้ยสัญญาหลักรวม: ${fmt(totBasePremAll)} บาท`;
+  document.getElementById('schTotBen').textContent = fmt(totBenAll) + ' บาท';
+  document.getElementById('schNetDiffSub').textContent = `ส่วนต่าง (รับ - จ่าย): ${fmt(netDiffAll)} บาท`;
+  document.getElementById('schLifeYr1').textContent = fmt(lifeYr1Total) + ' บาท';
+  document.getElementById('schIrrPre').textContent = irrPreTxt;
+  document.getElementById('schIrrTax').textContent = irrTaxTxt;
+  document.getElementById('schTaxNote').textContent = `ฐานภาษี ${Math.round(taxRate*100)}% ${capTaxLimit ? '(จำกัดเพดานลดหย่อน)' : '(เต็มจำนวนตามเบี้ย)'}`;
+
+  lastCalcSummary = {
+    custName: document.getElementById('custName').value,
+    age, gender, taxPct: Math.round(taxRate*100),
+    pSav, saSav, pRet, saRet, pLeg, saLeg, pHlth, saHlth, pGov, saGov,
+    baseYr1, ridYr1, totalYr1, lifeYr1Total,
+    totPremAll, totBasePremAll, totBenAll, netDiffAll,
+    irrPreTxt, irrTaxTxt, ridCount
+  };
+  renderRiders();
+}
+
+function checkMinSA(elId, planName, sa, minSA) {
+  const el = document.getElementById(elId);
+  if (planName !== 'ไม่เลือก' && minSA && sa > 0 && sa < minSA) {
+    el.textContent = `⚠️ ทุนขั้นต่ำ ${fmt(minSA)} บาท`;
+  } else {
+    el.textContent = '';
+  }
+}
+
+function autoGenerateAdvisory() {
+  const s = lastCalcSummary;
+  if (!s || !s.custName) return;
+
+  const selectedPlans = [];
+  if (s.pSav !== 'ไม่เลือก' && s.saSav > 0) selectedPlans.push(`• หมวดออมเงิน: ${s.pSav} ทุนประกัน ${fmt(s.saSav)} บาท`);
+  if (s.pRet !== 'ไม่เลือก' && s.saRet > 0) selectedPlans.push(`• หมวดเกษียณอายุ: ${s.pRet} ทุนประกัน ${fmt(s.saRet)} บาท`);
+  if (s.pLeg !== 'ไม่เลือก' && s.saLeg > 0) selectedPlans.push(`• หมวดมรดก: ${s.pLeg} ทุนประกัน ${fmt(s.saLeg)} บาท`);
+  if (s.pHlth !== 'ไม่เลือก' && s.saHlth > 0) selectedPlans.push(`• หมวดสุขภาพหลัก: ${s.pHlth} ทุนประกัน ${fmt(s.saHlth)} บาท`);
+  if (s.pGov !== 'ไม่เลือก' && s.saGov > 0) selectedPlans.push(`• หมวดข้าราชการ: ${s.pGov} ทุนประกัน ${fmt(s.saGov)} บาท`);
+
+  const selectedRiders = RIDERS_DB.filter(r => riderState[r.id].selected).map(r => {
+    const st = riderState[r.id];
+    const det = r.type === 'plan' ? r.plans[st.planIdx].label : `ทุน ${fmt(st.sa)} บาท`;
+    return `• สัญญาเพิ่มเติม: ${r.name} (${det})`;
+  });
+
+  const lines = [
+    `เรียน ${s.custName} (เพศ${s.gender} อายุ ${s.age} ปี • ฐานภาษี ${s.taxPct}%)`,
+    ``,
+    `1. สรุปโครงสร้างแผนการเงินและความคุ้มครองที่ออกแบบ:`,
+    ...(selectedPlans.length ? selectedPlans : ['• ยังไม่ได้เลือกสัญญาหลัก']),
+    ...(selectedRiders.length ? selectedRiders : ['• ไม่มีสัญญาเพิ่มเติมส่วนควบ']),
+    ``,
+    `2. สรุปกระแสเงินสดและผลประโยชน์ตลอดสัญญา:`,
+    `• เบี้ยประกันภัยปีแรกสุทธิ: ${fmt(s.totalYr1)} บาท/ปี (เฉลี่ย ${fmt(s.totalYr1/12)} บาท/เดือน)`,
+    `• ความคุ้มครองกรณีเสียชีวิตปีแรก: ${fmt(s.lifeYr1Total)} บาท`,
+    `• รวมเบี้ยสัญญาหลักสะสมตลอดสัญญา: ${fmt(s.totBasePremAll)} บาท (รวมส่วนควบทั้งหมด ${fmt(s.totPremAll)} บาท)`,
+    `• รวมเงินคืนและเงินบำนาญรับตลอดสัญญา: ${fmt(s.totBenAll)} บาท (ส่วนต่างรับมากกว่าจ่ายสุทธิ ${fmt(s.totBenAll - s.totBasePremAll)} บาท)`,
+    `• อัตราผลตอบแทนภายใน (IRR ของแบบประกัน): ${s.irrPreTxt} ต่อปี | IRR รวมสิทธิประโยชน์ทางภาษี (${s.taxPct}%): ${s.irrTaxTxt} ต่อปี`,
+    ``,
+    `3. ข้อแนะนำเชิงกลยุทธ์จากที่ปรึกษาการเงิน (MR.money architecture):`,
+    `• แนะนำชำระเบี้ยรายปีเพื่อประหยัดดอกเบี้ยและรักษาสิทธิ์ความคุ้มครองต่อเนื่อง`,
+    `• สามารถนำเบี้ยประกันชีวิต/บำนาญ/สุขภาพไปใช้สิทธิ์ลดหย่อนภาษีเงินได้บุคคลธรรมดาตามเกณฑ์กรมสรรพากร ช่วยเพิ่มผลตอบแทนสุทธิให้สูงขึ้นอย่างมีนัยสำคัญ`,
+    `• ควรทบทวนแผนความคุ้มครองสุขภาพและโรคร้ายแรงทุก 1-2 ปี ให้สอดคล้องกับอัตราเงินเฟ้อค่ารักษาพยาบาล`
+  ];
+
+  document.getElementById('advisoryTextArea').value = lines.join('\n');
+  updateAdvisoryPreview();
+}
+
+function updateAdvisoryPreview() {
+  const raw = document.getElementById('advisoryTextArea').value || '';
+  const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const html = escaped.split('\n').map(line => {
+    if (line.startsWith('1.') || line.startsWith('2.') || line.startsWith('3.') || line.startsWith('เรียน ')) {
+      return `<div style="font-weight:800;color:var(--navy);margin-top:6px;">${line}</div>`;
+    }
+    return `<div>${line || '&nbsp;'}</div>`;
+  }).join('');
+  document.getElementById('advisoryPreviewBox').innerHTML = html;
+}
+
+function smartPrint() {
+  if (!document.getElementById('advisoryTextArea').value.trim()) {
+    autoGenerateAdvisory();
+  }
+  window.print();
+}
+
+async function exportToPDF() {
+  const btn = document.getElementById('btnSavePdf');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังสร้าง PDF...';
+  try {
+    if (!document.getElementById('advisoryTextArea').value.trim()) {
+      autoGenerateAdvisory();
+    }
+    const custName = (document.getElementById('custName').value || 'Client').trim().replace(/\s+/g, '_');
+    const wrapper = document.createElement('div');
+    wrapper.style.padding = '16px';
+    wrapper.style.background = '#fff';
+    wrapper.style.fontFamily = "'Sarabun', sans-serif";
+    wrapper.style.color = '#102A43';
+
+    const s = lastCalcSummary;
+    const advHtml = document.getElementById('advisoryPreviewBox').innerHTML;
+    const schTbl = document.querySelector('#tab-schedule table').outerHTML;
+
+    wrapper.innerHTML = `
+      <div style="background:#102A43;color:#fff;padding:14px 18px;border-radius:10px;margin-bottom:14px;">
+        <div style="font-size:18px;font-weight:800;">MONEY ARCHITECTURE V8.1 — รายงานสรุปแผนการเงินและตารางผลประโยชน์</div>
+        <div style="font-size:12px;opacity:0.9;">Developed by MR.money architecture • ลูกค้า: ${s.custName} (${s.gender} อายุ ${s.age} ปี | ฐานภาษี ${s.taxPct}%)</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;font-size:12px;">
+        <div style="background:#FCE4EC;padding:10px;border-radius:8px;color:#AD1457;"><strong>เบี้ยปีแรกสุทธิ</strong><div style="font-size:16px;font-weight:800;">${fmt(s.totalYr1)} บ.</div></div>
+        <div style="background:#E1F5FE;padding:10px;border-radius:8px;color:#0F5C78;"><strong>รวมเบี้ยสัญญาหลัก</strong><div style="font-size:16px;font-weight:800;">${fmt(s.totBasePremAll)} บ.</div></div>
+        <div style="background:#E8F5E9;padding:10px;border-radius:8px;color:#1B5E20;"><strong>รวมเงินคืน/บำนาญ</strong><div style="font-size:16px;font-weight:800;">${fmt(s.totBenAll)} บ.</div></div>
+        <div style="background:#FFF8E1;padding:10px;border-radius:8px;color:#E65100;"><strong>IRR แบบประกัน / รวมภาษี</strong><div style="font-size:15px;font-weight:800;">${s.irrPreTxt} / ${s.irrTaxTxt}</div></div>
+      </div>
+      <div style="border:1.5px solid #B3E5FC;border-left:5px solid #0F5C78;background:#F8FBFF;padding:12px 14px;border-radius:8px;margin-bottom:14px;font-size:12px;line-height:1.55;">
+        <div style="font-weight:800;font-size:14px;color:#0F5C78;margin-bottom:6px;">บทวิเคราะห์ทางการเงิน & ข้อแนะนำสำหรับลูกค้า</div>
+        ${advHtml}
+      </div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:6px;">ตารางรันเบี้ย เงินคืน ความคุ้มครองกรณีเสียชีวิต และกระแสเงินสดรายปี</div>
+      <div style="font-size:10px;">${schTbl}</div>
+    `;
+
+    const opt = {
+      margin: [8, 8, 8, 8],
+      filename: `Money_Architecture_V8_1_${custName}.pdf`,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+    };
+    await html2pdf().set(opt).from(wrapper).save();
+  } catch (e) {
+    alert('เกิดข้อผิดพลาดในการสร้าง PDF: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📄 บันทึก PDF';
+  }
+}
+
+function openJsonModal() { document.getElementById('jsonModal').classList.add('show'); }
+function closeJsonModal() { document.getElementById('jsonModal').classList.remove('show'); }
+
+function importBridgeJson() {
+  try {
+    const raw = document.getElementById('jsonInputArea').value.trim();
+    const data = JSON.parse(raw);
+    bridgePayload = data;
+
+    if (data.client) {
+      if (data.client.name) document.getElementById('custName').value = data.client.name;
+      if (data.client.gender) document.getElementById('custGender').value = data.client.gender;
+      if (data.client.age !== undefined) {
+        document.getElementById('custAgeInput').value = data.client.age;
+        document.getElementById('custBirthYear').value = BASE_YEAR - data.client.age;
+      }
+      if (data.client.tax_bracket !== undefined) {
+        document.getElementById('custTax').value = String(data.client.tax_bracket);
+      }
+    }
+
+    if (data.options && (data.options.A || data.options.B)) {
+      document.getElementById('optionBar').style.display = 'block';
+      applyBridgeOption(data.options.A ? 'A' : 'B');
+    } else {
+      document.getElementById('optionBar').style.display = 'none';
+      applySinglePlanSet(data);
+    }
+
+    if (data.advisory_notes) {
+      document.getElementById('advisoryTextArea').value = data.advisory_notes;
+      updateAdvisoryPreview();
+    } else {
+      autoGenerateAdvisory();
+    }
+    closeJsonModal();
+  } catch (err) {
+    alert('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง: ' + err.message);
+  }
+}
+
+function applyBridgeOption(key) {
+  if (!bridgePayload || !bridgePayload.options || !bridgePayload.options[key]) return;
+  applySinglePlanSet(bridgePayload.options[key]);
+  autoGenerateAdvisory();
+}
+
+function applySinglePlanSet(obj) {
+  const plans = obj.plans || {};
+  const setCat = (selId, saId, pObj) => {
+    if (pObj && pObj.plan && pObj.plan !== 'ไม่เลือก') {
+      document.getElementById(selId).value = pObj.plan;
+      document.getElementById(saId).value = pObj.sa || 0;
+    } else {
+      document.getElementById(selId).value = 'ไม่เลือก';
+      document.getElementById(saId).value = 0;
+    }
+  };
+  setCat('planSav', 'saSav', plans.savings);
+  setCat('planRet', 'saRet', plans.retirement);
+  setCat('planLeg', 'saLeg', plans.legacy);
+  setCat('planHlth', 'saHlth', plans.health);
+  setCat('planGov', 'saGov', plans.govt);
+
+  Object.keys(riderState).forEach(k => riderState[k].selected = false);
+  if (Array.isArray(obj.riders)) {
+    obj.riders.forEach(rd => {
+      if (riderState[rd.id]) {
+        riderState[rd.id].selected = true;
+        if (rd.planIdx !== undefined) riderState[rd.id].planIdx = rd.planIdx;
+        if (rd.sa !== undefined) riderState[rd.id].sa = rd.sa;
+      }
+    });
+  }
+  renderRiders();
+  recalcAll();
+}
+
+function calcInflation() {
+  const now = parseFloat(document.getElementById('infNow').value) || 0;
+  const yrs = parseFloat(document.getElementById('infYears').value) || 0;
+  const rate = (parseFloat(document.getElementById('infRate').value) || 0) / 100;
+  const fut = now * Math.pow(1 + rate, yrs);
+  document.getElementById('infFuture').textContent = fmt(fut);
+}
+
+function renderClaimBars() {
+  const items = [
+    { label: "โรคมะเร็งและเนื้องอก", pct: 34 },
+    { label: "โรคหัวใจและหลอดเลือดสมอง", pct: 24 },
+    { label: "โรคระบบทางเดินหายใจและติดเชื้อ", pct: 18 },
+    { label: "โรคไตวาย ตับ และ NCDs อื่นๆ", pct: 14 },
+    { label: "อุบัติเหตุ", pct: 10 }
+  ];
+  document.getElementById('claimBars').innerHTML = items.map(it => `
+    <div class="bar-item">
+      <div class="bar-meta"><span>${it.label}</span><span>${it.pct}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${it.pct}%;"></div></div>
+    </div>
+  `).join('');
+}
+
+let activeSheetCsvUrl = '';
+function initAuthLock() {
+  const params = new URLSearchParams(window.location.search);
+  const sheetParam = params.get('sheet');
+  if (sheetParam) {
+    activeSheetCsvUrl = decodeURIComponent(sheetParam);
+    const savedAgent = sessionStorage.getItem('ma_agent_verified');
+    if (savedAgent) {
+      const badge = document.getElementById('loggedAgentBadge');
+      badge.style.display = 'inline-block';
+      badge.textContent = `👤 ตัวแทน: ${savedAgent}`;
+    } else {
+      document.getElementById('authOverlay').classList.add('show');
+    }
+  }
+}
+
+async function verifyAgentCode() {
+  const code = document.getElementById('authCodeInput').value.trim();
+  const errEl = document.getElementById('authError');
+  const btn = document.getElementById('authSubmitBtn');
+  if (!code) { errEl.textContent = 'กรุณากรอกรหัสตัวแทน'; return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังตรวจสอบสิทธิ์...';
+  errEl.textContent = '';
+
+  try {
+    const res = await fetch(activeSheetCsvUrl);
+    const csv = await res.text();
+    const lines = csv.split(/\r?\n/).map(l => l.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
+    const match = lines.find(cols => cols[0] === code && (!cols[2] || cols[2] === 'ปกติ' || cols[2].toLowerCase() === 'active'));
+    if (match) {
+      const agentLabel = match[1] ? `${match[0]} (${match[1]})` : match[0];
+      sessionStorage.setItem('ma_agent_verified', agentLabel);
+      document.getElementById('authOverlay').classList.remove('show');
+      const badge = document.getElementById('loggedAgentBadge');
+      badge.style.display = 'inline-block';
+      badge.textContent = `👤 ตัวแทน: ${agentLabel}`;
+    } else {
+      errEl.textContent = '❌ ไม่พบรหัสตัวแทนนี้ หรือสิทธิ์ถูกระงับการใช้งานแล้ว';
+    }
+  } catch (e) {
+    errEl.textContent = '⚠️ ไม่สามารถเชื่อมต่อฐานข้อมูลสิทธิ์ได้ กรุณาตรวจสอบอินเทอร์เน็ต';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔓 เข้าสู่ระบบ';
+  }
+}
+
+function buildProtectedUrl() {
+  const base = (document.getElementById('qrUrlInput').value || 'https://khunkantee-lgtm.github.io/Money-architecture-v8/').trim().split('?')[0];
+  const csv = (document.getElementById('sheetCsvInput').value || '').trim();
+  if (!csv) return base;
+  return `${base}?sheet=${encodeURIComponent(csv)}`;
+}
+
+function generateQR() {
+  const url = buildProtectedUrl();
+  const hasLock = url.includes('?sheet=');
+  document.getElementById('qrModeLabel').textContent = hasLock ? '🔒 โหมดล็อกสิทธิ์ตัวแทน (Google Sheet)' : 'Financial & Health Planner';
+  const box = document.getElementById('qrcode');
+  box.innerHTML = '';
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(box, { text: url, width: 190, height: 190, colorDark: '#102A43', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  }
+}
+
+function downloadQR() {
+  const img = document.querySelector('#qrcode img') || document.querySelector('#qrcode canvas');
+  if (!img) return;
+  const a = document.createElement('a');
+  a.href = img.src || img.toDataURL('image/png');
+  a.download = 'Money_Architecture_V8_1_QR.png';
+  a.click();
+}
+
+function copyProtectedLink() {
+  const url = buildProtectedUrl();
+  navigator.clipboard.writeText(url).then(() => alert('คัดลอกลิงก์เรียบร้อยแล้ว:\n' + url));
+}
+</script>
+</body>
+</html>
